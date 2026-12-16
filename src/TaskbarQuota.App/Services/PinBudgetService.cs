@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using TaskbarQuota.Controls;
 using TaskbarQuota.Taskbar;
 using TaskbarQuota.Usage;
@@ -20,22 +19,9 @@ internal readonly record struct BudgetHysteresisState(
     string? Signature,
     int ConsecutiveOverBudget);
 
-/// <summary>
-/// Decides whether a provider can be pinned, by the only measure that matters: whether the tile set fits the
-/// free space each taskbar display actually has.
-///
-/// A pinned tile is never trimmed or reduced — it renders exactly the rows the user configured — so a set
-/// that does not fit has to be refused up front rather than rendered badly. There is deliberately no
-/// second, abstract allowance on top of this. An earlier weight budget (a provider costing one or two
-/// "slots" out of five) both duplicated this check and contradicted it: three three-row providers come to
-/// 1241px, which fits a left-aligned taskbar comfortably, yet cost six slots and were refused. Measured
-/// space is the rule; anything else is a guess that eventually says no to something that plainly works.
-/// </summary>
+/// <summary>Admit new pins using each taskbar's available width and the smallest measured tile sizes.</summary>
 public static class PinBudgetService
 {
-    /// <summary>Raised after the budget auto-unpins providers, so the UI can refresh and explain.</summary>
-    public static event Action<IReadOnlyList<ProviderId>>? ProvidersUnpinned;
-
     /// <summary>Number of consecutive over-budget evaluations required before silent eviction.</summary>
     internal const int BudgetHysteresisEvaluationCount = 3;
 
@@ -60,8 +46,6 @@ public static class PinBudgetService
     private const int EstimatedFitMarginLogicalPx = 12;
     // No slack once every width in a display group is the widget's own measurement.
     private const int MeasuredFitMarginLogicalPx = 0;
-
-    private static BudgetHysteresisState budgetHysteresis;
 
     /// <summary>Width a provider's tile takes, from the column groups its rows occupy.</summary>
     internal static int EstimateTileWidth(int rows)
@@ -204,73 +188,6 @@ public static class PinBudgetService
     {
         int rows = RowCount(provider);
         return rows == 1 ? "1 row" : $"{rows} rows";
-    }
-
-    /// <summary>
-    /// Brings the pinned set back inside the taskbar by unpinning the least recently used providers, and
-    /// reports which went. The same over-budget condition must persist for three evaluations before a pin
-    /// is removed, protecting against a transient or false geometry measurement.
-    /// </summary>
-    /// <param name="notify">
-    /// False when the caller raises <see cref="WidgetSettingsService.Changed"/> itself straight after, so
-    /// one user action does not rebuild the nav badges, the flyout strip and every widget tile twice.
-    /// </param>
-    public static IReadOnlyList<ProviderId> EnforceBudget(bool notify = true)
-    {
-        var pinned = PinnedProviders();
-        if (pinned.Count == 0)
-        {
-            budgetHysteresis = default;
-            return Array.Empty<ProviderId>();
-        }
-
-        var recent = UsageCoordinator.Instance.RecentProviders;
-        var displays = BuildDisplayBudgets(pinned);
-        var calculations = CalculateDisplays(pinned, displays);
-        string signature = BudgetSignature(pinned, displays, recent);
-
-        var recency = new Dictionary<ProviderId, int>();
-        for (int i = 0; i < recent.Count; i++)
-            recency.TryAdd(recent[i], i);
-
-        // Least recently active first: whatever the user has touched most recently is what they want kept.
-        var order = pinned
-            .OrderByDescending(p => recency.TryGetValue(p, out int index) ? index : int.MaxValue)
-            .ToList();
-        var entries = order.Select(provider => (Provider: provider, Width: TileWidth(provider))).ToList();
-        var dropped = SelectDropsForDisplays(entries, displays, entries.Count);
-        bool overBudget = dropped.Count > 0;
-
-        budgetHysteresis = AdvanceBudgetHysteresis(budgetHysteresis, signature, overBudget);
-        if (!IsBudgetEvictionDue(budgetHysteresis))
-            return Array.Empty<ProviderId>();
-
-        foreach (var provider in dropped)
-            WidgetSettingsService.SetProviderPinnedSilent(provider, false);
-
-        if (dropped.Count > 0)
-        {
-            string blockingDisplays = string.Join(
-                ", ",
-                calculations
-                    .Where(calculation => calculation.AvailableWidth > TaskbarSpace.UnknownWidth
-                        && calculation.RequiredWidth > calculation.AvailableWidth)
-                    .Select(FormatCalculationForLog));
-            Diagnostics.Log.Warning(
-                $"[pin] auto-unpinned after {BudgetHysteresisEvaluationCount} consecutive over-budget evaluations: "
-                + $"dropped=[{string.Join(", ", dropped)}] blocked=[{blockingDisplays}] displays="
-                + $"[{string.Join(", ", calculations.Select(FormatCalculationForLog))}]");
-
-            // The set just changed; do not carry the old condition into the next set.
-            budgetHysteresis = default;
-            if (notify)
-                WidgetSettingsService.SaveProviderPinsAndNotify();
-            else
-                WidgetSettingsService.SaveProviderPins();
-            ProvidersUnpinned?.Invoke(dropped);
-        }
-
-        return dropped;
     }
 
     /// <summary>Advances hysteresis state; pure so consecutive-evaluation behavior can be tested directly.</summary>
@@ -501,46 +418,6 @@ public static class PinBudgetService
         }
 
         return displays;
-    }
-
-    private static string BudgetSignature(
-        IReadOnlyList<ProviderId> providers,
-        IReadOnlyList<PinBudgetDisplay> displays,
-        IReadOnlyList<ProviderId> recent)
-    {
-        var builder = new StringBuilder(256);
-        builder.Append((int)WidgetSettingsService.CurrentSurface).Append('|')
-            .Append((int)WidgetSettingsService.CurrentTaskbarPlacement).Append('|')
-            .Append(WidgetSettingsService.SelectedTaskbarDisplayKey);
-
-        foreach (var provider in providers.OrderBy(provider => provider))
-        {
-            int recentIndex = int.MaxValue;
-            for (int i = 0; i < recent.Count; i++)
-            {
-                if (recent[i] == provider)
-                {
-                    recentIndex = i;
-                    break;
-                }
-            }
-
-            builder.Append("|p:").Append(provider)
-                .Append(':').Append(WidgetSettingsService.GetPinnedProviderDisplay(provider) ?? string.Empty)
-                .Append(':').Append(WidgetSettingsService.GetAdaptiveProviderDisplay(provider) ?? string.Empty)
-                .Append(':').Append(TileWidth(provider))
-                .Append(':').Append(recentIndex);
-        }
-
-        foreach (var display in displays.OrderBy(display => display.DisplayKey, StringComparer.OrdinalIgnoreCase))
-        {
-            builder.Append("|d:").Append(display.DisplayKey)
-                .Append(':').Append(display.AvailableWidth)
-                .Append(':').Append(display.FitMargin)
-                .Append(':').Append(string.Join(',', display.Providers));
-        }
-
-        return builder.ToString();
     }
 
     private static string DescribeCalculations(IReadOnlyList<DisplayBudgetCalculation> calculations)

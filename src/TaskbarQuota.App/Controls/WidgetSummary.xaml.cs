@@ -18,6 +18,8 @@ using TaskbarQuota.Usage.Providers;
 
 namespace TaskbarQuota.Controls
 {
+    internal enum TaskbarFit { Preferred, Compact, Percentages }
+
     public enum DisplayMode { Default, Compact }
 
     public sealed partial class WidgetSummary : UserControl
@@ -30,8 +32,7 @@ namespace TaskbarQuota.Controls
         private const int WidgetFontSize = 11;
         private const int BarHeight = 6;
         private const int SingleRowBarHeight = 8;
-        private const int BarWidthBarsOnly = 54;
-        private const int BarWidthBarsAndPercentages = 46;
+        private const int ShortBarWidth = 26;
         private const int BarColumnWidthBarsOnly = 54;
         private const int BarColumnWidthBarsAndPercentages = 46;
         private const int IconHostSizeBars = 30;
@@ -109,6 +110,8 @@ namespace TaskbarQuota.Controls
         internal bool HasCodexResetCredits => _rowsWithoutCodexResetCredits is not null;
         internal bool HideCodexResetCredits { get; private set; }
         private bool _forcePercentagesOnly;
+        internal TaskbarFit CurrentFit { get; private set; }
+        private readonly int[] _fitWidths = new int[3];
         private UsageResult? _lastResult;
         private ProviderId? _lastAppliedProvider;
         private AgentActivityStatus? _agentStatus;
@@ -142,26 +145,34 @@ namespace TaskbarQuota.Controls
 
         public int RowCount => CurrentRows().Count;
 
-        /// <summary>
-        /// The width this tile WOULD take, without rendering it.
-        ///
-        /// The host sums this across its tiles to size the widget host window. Rendering to read the width
-        /// made the tile visibly flash — every re-render restarts the refresh animation, and the host
-        /// re-runs this on every usage publish — so the column widths, which are a pure function of the
-        /// rows and the display mode, are computed directly instead.
-        /// </summary>
-        public int MeasureDesiredWidth()
-            => CalculateDesiredWidth(
-                CurrentRows(),
-                _forcePercentagesOnly ? WidgetDisplayMode.PercentagesOnly : WidgetSettingsService.Current,
-                WidgetSettingsService.CurrentDensity);
+        private WidgetDisplayMode ModeFor(TaskbarFit fit) => _forcePercentagesOnly || fit == TaskbarFit.Percentages
+            ? WidgetDisplayMode.PercentagesOnly : WidgetSettingsService.Current;
+
+        private static WidgetDensityMode DensityFor(TaskbarFit fit)
+            => fit != TaskbarFit.Preferred && WidgetSettingsService.CurrentDensity == WidgetDensityMode.Normal
+                ? WidgetDensityMode.Compact : WidgetSettingsService.CurrentDensity;
+
+        public int MeasureDesiredWidth() => MeasureForFit(CurrentFit);
+
+        internal int MeasureForFit(TaskbarFit fit)
+        {
+            ref int width = ref _fitWidths[(int)fit];
+            if (width == 0)
+                width = CalculateDesiredWidth(CurrentRows(), ModeFor(fit), DensityFor(fit), fit);
+            return width;
+        }
+
+        internal void SetTaskbarFit(TaskbarFit fit)
+        {
+            if (CurrentFit == fit) return;
+            CurrentFit = fit;
+            RenderRows();
+        }
 
         internal int MeasureDesiredWidth(bool hideCodexResetCredits)
             => hideCodexResetCredits == HideCodexResetCredits ? DesiredLogicalWidth
-                : _alternateResetWidth ??= CalculateDesiredWidth(
-                    CurrentRows(hideCodexResetCredits),
-                    _forcePercentagesOnly ? WidgetDisplayMode.PercentagesOnly : WidgetSettingsService.Current,
-                    WidgetSettingsService.CurrentDensity);
+                : _alternateResetWidth ??= CalculateDesiredWidth(CurrentRows(hideCodexResetCredits),
+                    ModeFor(CurrentFit), DensityFor(CurrentFit), CurrentFit);
 
         internal void SetHideCodexResetCredits(bool hide)
         {
@@ -1419,8 +1430,9 @@ namespace TaskbarQuota.Controls
         private void RenderRows()
         {
             _alternateResetWidth = null;
-            var mode = _forcePercentagesOnly ? WidgetDisplayMode.PercentagesOnly : WidgetSettingsService.Current;
-            var density = WidgetSettingsService.CurrentDensity;
+            Array.Clear(_fitWidths);
+            var mode = ModeFor(CurrentFit);
+            var density = DensityFor(CurrentFit);
 
             ClearDynamicContent();
             ConfigureStaticColumns(mode, density);
@@ -1429,9 +1441,6 @@ namespace TaskbarQuota.Controls
 
             bool showBars = mode is WidgetDisplayMode.BarsOnly or WidgetDisplayMode.BarsAndPercentages;
             bool showPercentages = mode is WidgetDisplayMode.PercentagesOnly or WidgetDisplayMode.BarsAndPercentages;
-            double barWidth = mode == WidgetDisplayMode.BarsAndPercentages
-                ? BarWidthBarsAndPercentages
-                : BarWidthBarsOnly;
 
             int groups = (rows.Count + MaxRowsPerGroup - 1) / MaxRowsPerGroup;
             for (int group = 0; group < groups; group++)
@@ -1442,7 +1451,7 @@ namespace TaskbarQuota.Controls
                 // credits meter). A trailing lone row in a multi-group tile stays on the top line, level
                 // with the first row of the group beside it — centring it there just reads as misaligned.
                 bool isSingleRowGroup = rows.Count == 1 && groupCount == 1;
-                var layout = CalculateLayoutMetrics(rows, mode, density, group);
+                var layout = CalculateLayoutMetrics(rows, mode, density, group, CurrentFit);
                 int firstColumn = AppendGroupColumns(mode, density, layout);
                 for (int r = 0; r < groupCount; r++)
                 {
@@ -1456,14 +1465,14 @@ namespace TaskbarQuota.Controls
                         layout.IncludeResetColumn,
                         showBars,
                         showPercentages,
-                        barWidth,
+                        layout.BarColumnWidth,
                         isSingleRowGroup);
                 }
             }
 
             ApplyTaskbarForeground();
             SetBars();
-            DesiredLogicalWidth = CalculateDesiredWidth(rows, mode, density);
+            DesiredLogicalWidth = MeasureForFit(CurrentFit);
             DesiredHostWidthChanged?.Invoke(DesiredLogicalWidth);
         }
 
@@ -1575,7 +1584,7 @@ namespace TaskbarQuota.Controls
         private int CalculateDesiredWidth(
             IReadOnlyList<WidgetUsageRow> rows,
             WidgetDisplayMode mode,
-            WidgetDensityMode density)
+            WidgetDensityMode density, TaskbarFit fit)
         {
             double total = IconHostSizeFor(mode, density);
             int columnCount = 1;
@@ -1583,7 +1592,7 @@ namespace TaskbarQuota.Controls
 
             for (int group = 0; group < groups; group++)
             {
-                var layout = CalculateLayoutMetrics(rows, mode, density, group);
+                var layout = CalculateLayoutMetrics(rows, mode, density, group, fit);
                 if (layout.IncludeLabelColumn)
                 {
                     total += layout.LabelWidth;
@@ -1621,7 +1630,7 @@ namespace TaskbarQuota.Controls
             IReadOnlyList<WidgetUsageRow> rows,
             WidgetDisplayMode mode,
             WidgetDensityMode density,
-            int group)
+            int group, TaskbarFit fit)
         {
             bool compact = IsCompactDensity(density);
             int start = group * MaxRowsPerGroup;
@@ -1668,7 +1677,7 @@ namespace TaskbarQuota.Controls
                 groupHasBar |= rows[start + i].HasBar;
 
             bool includeLabelColumn = density != WidgetDensityMode.UltraCompact || anyLabelOrGlyph;
-            bool includeResetColumn = !compact || widestReset > 0;
+            bool includeResetColumn = fit != TaskbarFit.Percentages && (!compact || widestReset > 0);
 
             double valueWidth = mode == WidgetDisplayMode.PercentagesOnly && compact
                 ? Math.Max(ValueColumnWidthPercentagesOnly, widestValue + 2)
@@ -1681,6 +1690,9 @@ namespace TaskbarQuota.Controls
                 WidgetDisplayMode.BarsOnly => groupHasBar ? BarColumnWidthBarsOnly : valueWidth,
                 _ => 0,
             };
+
+            if (fit == TaskbarFit.Compact && groupHasBar && mode != WidgetDisplayMode.PercentagesOnly)
+                barWidth = ShortBarWidth;
 
             double labelPad = compact ? 2 : 3;
             return new WidgetLayoutMetrics(

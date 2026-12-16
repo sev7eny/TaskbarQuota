@@ -678,7 +678,6 @@ namespace TaskbarQuota.Taskbar
                         SyncFloatingActivity();
 
                     RefreshPinnedTiles();
-                    Services.PinBudgetService.EnforceBudget();
                     return;
                 }
 
@@ -692,11 +691,6 @@ namespace TaskbarQuota.Taskbar
                     EnsureWidgets();
                 }
                 RefreshPinnedTiles();
-                // The free span is only known once a widget has measured it, so a set pinned before that
-                // (or pinned when the bar was emptier) is reconciled here rather than rendering badly.
-                // EnforceBudget observes every tick so its hysteresis can distinguish a stable overflow from
-                // a transient geometry report.
-                Services.PinBudgetService.EnforceBudget();
                 // Re-run the tile-fit math against the gap the last position pass measured, so tiles that
                 // were trimmed off a crowded taskbar come back once there is room for them again.
                 // Iterated over the reused buffer rather than Widgets.Values.ToArray(), which allocated an

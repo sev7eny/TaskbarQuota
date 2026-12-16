@@ -1068,7 +1068,8 @@ namespace TaskbarQuota.Taskbar
                     int width = tiles[i].MeasureDesiredWidth();
                     layoutWidths[n] = width;
                     if (tileProviders[i] is { } measuredProvider)
-                        TaskbarSpace.RecordTileWidth(measuredProvider, width);
+                        TaskbarSpace.RecordTileWidth(measuredProvider,
+                            Math.Min(width, tiles[i].MeasureForFit(TaskbarFit.Percentages)));
                     total += width + TileHorizontalMarginLogicalPx + (n > 0 ? TileSeparatorLogicalPx : 0);
                 }
 
@@ -1204,60 +1205,44 @@ namespace TaskbarQuota.Taskbar
                 if (n > 0) text.Append(',');
                 text.Append(tileProviders[layoutSlots[n]]).Append(':').Append(layoutWidths[n]);
             }
-            return text.Append("] total=").Append(total).ToString();
+            return text.Append("] total=").Append(total).Append(" fit=")
+                .Append(count > 0 ? tiles[layoutSlots[0]].CurrentFit : TaskbarFit.Preferred).ToString();
         }
 
-        /// <summary>
-        /// Holds tiles back until the row fits the free taskbar span, so the widget never grows over the
-        /// shell's own buttons.
-        ///
-        /// A PINNED tile is the one thing never given up — it is the user's explicit "always show this"
-        /// request. The ACTIVE tool's tile is the cheaper courtesy tile to lose for a moment when pins fill
-        /// the measured gap. Pins are kept by the provider list and come straight back when the active tile
-        /// no longer needs the space.
-        /// </summary>
-        /// <param name="slots">Occupied slot indices; compacted in place. Returns how many survive.</param>
+        // Each monitor chooses its own presentation. Never write temporary layout decisions to the pins file.
         private int HoldBackTilesThatDoNotFit(int[] slots, int count, bool showActivity)
         {
-            if (count <= 1)
-                return count;
-
             var recent = UsageCoordinator.Instance.RecentProviders;
-
-            // Drop the least recently used non-pinned tile, one at a time, until the row fits. Selection is
-            // a linear scan rather than an ordered projection because this runs on every
-            // usage publish, so the LINQ pipeline it replaces was allocating a dictionary, a lambda closure
-            // and two lists per pass to sort three items.
-            while (count > 1)
+            while (count > 0)
             {
-                int rowWidth = MeasureRow(slots, count, allowCompact: measuredGaps is not null);
-                if (TaskbarWidgetPlacement.CanFitQuotaRow(rowWidth, availableLogicalWidth, measuredQuotaAnchor,
-                    hasManualActivityPosition ? activityOffsetX : int.MinValue, dpiScale, showActivity, widgetOrder, measuredGaps))
-                    break;
-
-                int worstAt = -1;
-                int worstRecency = int.MinValue;
-                for (int n = 0; n < count; n++)
+                for (var fit = TaskbarFit.Preferred; fit <= TaskbarFit.Percentages; fit++)
                 {
-                    if (IsPinnedTile(slots[n]))
-                        continue;
-
-                    int recency = RecencyOf(tileProviders[slots[n]], recent);
-                    if (recency > worstRecency)
-                    {
-                        worstRecency = recency;
-                        worstAt = n;
-                    }
+                    int width = MeasureRow(slots, count, fit);
+                    bool fits = availableLogicalWidth <= TaskbarSpace.UnknownWidth ||
+                        TaskbarWidgetPlacement.CanFitQuotaRow(width, availableLogicalWidth, measuredQuotaAnchor,
+                            hasManualActivityPosition ? activityOffsetX : int.MinValue, dpiScale, showActivity, widgetOrder, measuredGaps);
+                    // Quotas take priority over activity when both islands cannot fit together.
+                    if (!fits && fit == TaskbarFit.Percentages && showActivity && width <= availableLogicalWidth)
+                        fits = true;
+                    if (!fits && !(fit == TaskbarFit.Percentages && count == 1)) continue;
+                    for (int n = 0; n < count; n++)
+                        tiles[slots[n]].SetTaskbarFit(fit);
+                    return count;
                 }
 
-                if (worstAt < 0)
-                    break;
-
+                // Even percentages do not fit. Temporarily hide unpinned tiles first, then the least recent pin.
+                int worstAt = 0;
+                for (int n = 1; n < count; n++)
+                {
+                    bool pinned = IsPinnedTile(slots[n]);
+                    if (pinned != IsPinnedTile(slots[worstAt]) ? !pinned :
+                        RecencyOf(tileProviders[slots[n]], recent) > RecencyOf(tileProviders[slots[worstAt]], recent))
+                        worstAt = n;
+                }
                 tileSuppressed[slots[worstAt]] = true;
                 Array.Copy(slots, worstAt + 1, slots, worstAt, count - worstAt - 1);
                 count--;
             }
-
             return count;
         }
 
@@ -1277,15 +1262,13 @@ namespace TaskbarQuota.Taskbar
             return int.MaxValue;
         }
 
-        private int MeasureRow(int[] slots, int count, bool allowCompact = false)
+        private int MeasureRow(int[] slots, int count, TaskbarFit? fit = null)
         {
             int total = 0;
             for (int n = 0; n < count; n++)
             {
                 var tile = tiles[slots[n]];
-                int width = tile.MeasureDesiredWidth();
-                if (allowCompact && tile.HasCodexResetCredits)
-                    width = Math.Min(width, tile.MeasureDesiredWidth(hideCodexResetCredits: true));
+                int width = fit is { } candidate ? tile.MeasureForFit(candidate) : tile.MeasureDesiredWidth();
                 total += width
                     + TileHorizontalMarginLogicalPx
                     + (n > 0 ? TileSeparatorLogicalPx : 0);
