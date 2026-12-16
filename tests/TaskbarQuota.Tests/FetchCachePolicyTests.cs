@@ -261,6 +261,139 @@ public class FetchCachePolicyTests
         Assert.Equal(1, provider.FetchCount);
     }
 
+    private sealed class PollClock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    [Theory]
+    [InlineData(ProviderId.Claude, true, 180)]
+    [InlineData(ProviderId.Claude, false, 1800)]
+    [InlineData(ProviderId.Antigravity, true, 180)]
+    [InlineData(ProviderId.Antigravity, false, 1800)]
+    public async Task PollsOnceAtTheIntervalBoundary(ProviderId id, bool foreground, int seconds)
+    {
+        var clock = new PollClock();
+        var service = new UsageService { Clock = clock, ClaudeInForeground = id == ProviderId.Claude && foreground,
+            AntigravityInForeground = id == ProviderId.Antigravity && foreground, PollingPaused = () => false };
+        var provider = new FlakyProvider { Id = id };
+        service.Register(provider);
+        await service.FetchAsync(provider.Id);
+        clock.Now = clock.Now.AddSeconds(seconds - 1);
+        await service.FetchAsync(provider.Id);
+        Assert.Equal(1, provider.FetchCount);
+        clock.Now = clock.Now.AddSeconds(1);
+        await Task.WhenAll(service.FetchAsync(provider.Id), service.FetchAsync(provider.Id));
+        Assert.Equal(2, provider.FetchCount);
+    }
+
+    [Fact]
+    public async Task ClaudeForegroundAndManualRefreshCanShortenTheWait()
+    {
+        var clock = new PollClock();
+        var service = new UsageService { Clock = clock, PollingPaused = () => false };
+        var provider = new FlakyProvider();
+        service.Register(provider);
+        await service.FetchAsync(provider.Id);
+        clock.Now = clock.Now.AddMinutes(4);
+        await service.FetchAsync(provider.Id);
+        Assert.Equal(1, provider.FetchCount);
+        service.ClaudeInForeground = true;
+        await service.FetchAsync(provider.Id);
+        Assert.Equal(2, provider.FetchCount);
+        await service.FetchAsync(provider.Id, force: true);
+        Assert.Equal(3, provider.FetchCount);
+        service.ClaudeInForeground = false;
+        clock.Now = clock.Now.AddMinutes(4);
+        await service.FetchAsync(provider.Id);
+        Assert.Equal(3, provider.FetchCount);
+    }
+
+    [Theory]
+    [InlineData(ProviderId.Claude)]
+    [InlineData(ProviderId.Antigravity)]
+    public async Task PausesWithoutLosingTheLastResultAndResumesWhenDue(ProviderId id)
+    {
+        bool paused = true;
+        var clock = new PollClock();
+        var service = new UsageService { Clock = clock, PollingPaused = () => paused };
+        var provider = new FlakyProvider { Id = id };
+        service.Register(provider);
+        Assert.True((await service.FetchAsync(provider.Id)).IsPending);
+        Assert.Equal(0, provider.FetchCount);
+        paused = false;
+        var latest = await service.FetchAsync(provider.Id);
+        paused = true;
+        clock.Now = clock.Now.AddHours(1);
+        Assert.Same(latest.Fetch, (await service.FetchAsync(provider.Id)).Fetch);
+        Assert.Equal(1, provider.FetchCount);
+        paused = false;
+        await service.FetchAsync(provider.Id);
+        Assert.Equal(2, provider.FetchCount);
+    }
+
+    [Theory]
+    [InlineData(false, 0, true)]
+    [InlineData(true, 899, false)]
+    [InlineData(true, 900, true)]
+    public void ClaudeSuspendsWhenLockedOrIdle(bool unlocked, int seconds, bool paused)
+        => Assert.Equal(paused, ClaudeRefreshPolicy.Paused(unlocked, TimeSpan.FromSeconds(seconds)));
+
+    [Fact]
+    public async Task AntigravityKeepsFourMetersUntilTheNewResponseIsReady()
+    {
+        var clock = new PollClock();
+        var service = new UsageService { Clock = clock, PollingPaused = () => false };
+        var provider = new FlakyProvider { Id = ProviderId.Antigravity };
+        service.Register(provider);
+        var first = await service.FetchAsync(provider.Id);
+        Assert.Equal(4, TaskbarQuota.Controls.WidgetSummary.CountRenderedRows(first));
+        clock.Now = clock.Now.AddMinutes(30);
+        var pending = new TaskCompletionSource<ProviderFetchResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        provider.OnFetch = () => { started.TrySetResult(); return pending.Task; };
+        var refresh = service.FetchAsync(provider.Id);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        try
+        {
+            Assert.True(service.TryGetCached(provider.Id, out var showing));
+            Assert.Same(first.Fetch, showing.Fetch);
+            Assert.Equal(4, TaskbarQuota.Controls.WidgetSummary.CountRenderedRows(showing));
+            Assert.False(showing.IsPending);
+        }
+        finally
+        {
+            pending.SetResult(new ProviderFetchResult(new UsageSnapshot(new RateWindow(61))
+                { UsageHistory = new UsageHistory() }, "new"));
+            await refresh;
+        }
+        Assert.True(service.TryGetCached(provider.Id, out var updated));
+        Assert.Equal(61, updated.Fetch!.Usage.Primary.UsedPercent);
+        Assert.Equal(2, provider.FetchCount);
+    }
+
+    [Fact]
+    public async Task AntigravityTimeoutKeepsLastReadingUntilManualRecovery()
+    {
+        var clock = new PollClock();
+        var service = new UsageService { Clock = clock, PollingPaused = () => false };
+        var provider = new FlakyProvider { Id = ProviderId.Antigravity };
+        service.Register(provider);
+        var first = await service.FetchAsync(provider.Id);
+        clock.Now = clock.Now.AddMinutes(4);
+        service.AntigravityInForeground = true;
+        provider.NextException = new ProviderException(ProviderErrorKind.Timeout, "timeout");
+        var failed = await service.FetchAsync(provider.Id);
+        Assert.Same(first.Fetch, failed.Fetch);
+        Assert.True(failed.IsStale);
+        provider.NextPrimaryPercent = 52;
+        var updated = await service.FetchAsync(provider.Id, force: true);
+        Assert.False(updated.IsStale);
+        Assert.Equal(52, updated.Fetch!.Usage.Primary.UsedPercent);
+        Assert.Equal(3, provider.FetchCount);
+    }
+
     private sealed class FlakyProvider : IUsageProvider
     {
         public ProviderException? NextException { get; set; }
@@ -269,7 +402,8 @@ public class FetchCachePolicyTests
         public DateTimeOffset? NextResetAt { get; set; }
         public int FetchCount { get; private set; }
 
-        public ProviderId Id => ProviderId.Claude;
+        public Func<Task<ProviderFetchResult>>? OnFetch { get; set; }
+        public ProviderId Id { get; init; } = ProviderId.Claude;
         public string DisplayName => "Claude Code";
         public string SessionLabel => "Session";
         public string WeeklyLabel => "Weekly";
@@ -278,6 +412,7 @@ public class FetchCachePolicyTests
         public Task<ProviderFetchResult> FetchUsageAsync(CancellationToken ct = default)
         {
             FetchCount++;
+            if (OnFetch != null) return OnFetch();
             if (NextException is { } exception)
             {
                 NextException = null;
@@ -289,6 +424,12 @@ public class FetchCachePolicyTests
                 Secondary = new RateWindow(NextSecondaryPercent ?? 73, resetAt: NextResetAt),
                 LoginMethod = "Max",
             };
+            if (Id == ProviderId.Antigravity)
+            {
+                usage.ModelSpecific = new RateWindow(0, 300);
+                usage.Monthly = new RateWindow(12, 300);
+                usage.UsageHistory = new UsageHistory();
+            }
             NextPrimaryPercent = null;
             NextSecondaryPercent = null;
             NextResetAt = null;

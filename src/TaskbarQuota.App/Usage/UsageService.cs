@@ -19,6 +19,11 @@ namespace TaskbarQuota.Usage
         private readonly Dictionary<ProviderId, CacheEntry> _cache = new();
         private readonly Dictionary<ProviderId, UsageResult> _lastSuccessfulLiveResults = new();
         private readonly object _lock = new();
+        private readonly SemaphoreSlim _claudeFetchGate = new(1, 1);
+        internal volatile bool ClaudeInForeground;
+        internal volatile bool AntigravityInForeground;
+        internal Func<bool> PollingPaused { get; init; } = ClaudeRefreshPolicy.IsPaused;
+        internal TimeProvider Clock { get; init; } = TimeProvider.System;
         private readonly SemaphoreSlim _antigravityFetchGate = new(1, 1);
         private readonly string? _snapshotDirectory;
         private readonly Action<UsageResult>? _fetchObserver;
@@ -62,8 +67,13 @@ namespace TaskbarQuota.Usage
             // instead of a placeholder while the first fetch runs (issue #21).
             if (_snapshotDirectory is { } directory)
                 foreach (var (id, result) in UsageSnapshotStore.Load(directory, Get))
-                    if (id != ProviderId.Antigravity)
-                        _lastSuccessfulLiveResults[id] = result;
+                {
+                    if (id == ProviderId.Antigravity) continue;
+                    _lastSuccessfulLiveResults[id] = result;
+                    // Restored snapshots remain marked stale until the first real response.
+                    if (id == ProviderId.Claude)
+                        _cache[id] = new CacheEntry(DateTimeOffset.Now, result, TimeSpan.Zero);
+                }
         }
 
         public void Register(IUsageProvider provider) => _providers[provider.Id] = provider;
@@ -81,6 +91,15 @@ namespace TaskbarQuota.Usage
         {
             lock (_lock)
             {
+                // The refresh deadline controls polling, not the lifetime of a displayed CLI result.
+                // Keep the same four meters in memory until a replacement is ready.
+                if (id == ProviderId.Antigravity && _cache.TryGetValue(id, out var previous)
+                    && previous.Result.Fetch is { } fetch)
+                {
+                    result = AntigravityProvider.HasExpiredQuota(fetch.Usage, Clock.GetUtcNow())
+                        ? previous.Result.AsStale() : previous.Result.AsMemoryCache();
+                    return true;
+                }
                 if (TryGetValidEntry(id, out var cached))
                 {
                     result = cached.Result.AsMemoryCache();
@@ -94,21 +113,36 @@ namespace TaskbarQuota.Usage
 
         // Callers include UI-thread timers, and the cache-hit path can parse session history for seconds.
         public Task<UsageResult> FetchAsync(ProviderId id, bool force = false, CancellationToken ct = default)
-            => Task.Run(() => id == ProviderId.Antigravity
-                ? FetchAntigravityAsync(force, ct)
-                : FetchCoreAsync(id, force, ct), CancellationToken.None);
+            => Task.Run(() => id switch
+            {
+                ProviderId.Antigravity or ProviderId.Claude => FetchScheduledAsync(id, force, ct),
+                _ => FetchCoreAsync(id, force, ct),
+            }, CancellationToken.None);
 
-        private async Task<UsageResult> FetchAntigravityAsync(bool force, CancellationToken ct)
+        private async Task<UsageResult> FetchScheduledAsync(ProviderId id, bool manual, CancellationToken ct)
         {
-            await _antigravityFetchGate.WaitAsync(ct).ConfigureAwait(false);
+            var gate = id == ProviderId.Claude ? _claudeFetchGate : _antigravityFetchGate;
+            await gate.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                return await FetchCoreAsync(ProviderId.Antigravity, force, ct).ConfigureAwait(false);
+                if (!manual)
+                {
+                    UsageResult? current;
+                    lock (_lock)
+                        current = TryGetValidEntry(id, out var cached) ? cached.Result.AsMemoryCache() : null;
+                    if (current is not null) return AttachLocalHistory(id, current);
+                    if (PollingPaused())
+                    {
+                        if (TryGetCached(id, out var display)) return display;
+                        lock (_lock)
+                            return _cache.TryGetValue(id, out var previous)
+                                ? previous.Result.AsMemoryCache()
+                                : UsageResult.Pending(id, _providers[id], "已暫停自動更新");
+                    }
+                }
+                return await FetchCoreAsync(id, manual, ct).ConfigureAwait(false);
             }
-            finally
-            {
-                _antigravityFetchGate.Release();
-            }
+            finally { gate.Release(); }
         }
 
         private async Task<UsageResult> FetchCoreAsync(ProviderId id, bool force, CancellationToken ct)
@@ -129,7 +163,7 @@ namespace TaskbarQuota.Usage
             var observationSequence = Interlocked.Increment(ref _nextObservationSequence);
             try
             {
-                var fetch = await FetchProviderAsync(provider, ct).ConfigureAwait(false);
+                var fetch = await FetchProviderAsync(provider, force, ct).ConfigureAwait(false);
                 if (fetch.Usage.UsageHistory is null && TryLoadLocalHistorySafe(id, out var history))
                     fetch.Usage.UsageHistory = history;
                 var observedAt = DateTimeOffset.Now;
@@ -163,7 +197,7 @@ namespace TaskbarQuota.Usage
             catch (ProviderException pe)
             {
                 if (id == ProviderId.Antigravity)
-                    return StoreAntigravityFailure(provider, pe.Kind, pe.Message);
+                    return StoreAntigravityFailure(provider, pe.Kind, pe.Message, observationSequence);
 
                 if (ShouldReuseLastSuccessfulResult(pe.Kind) && TryGetLastSuccessfulLiveResult(id, out var lastSuccess))
                 {
@@ -192,7 +226,7 @@ namespace TaskbarQuota.Usage
             catch (Exception ex)
             {
                 if (id == ProviderId.Antigravity)
-                    return StoreAntigravityFailure(provider, null, "Could not read Antigravity quota.");
+                    return StoreAntigravityFailure(provider, null, "Could not read Antigravity quota.", observationSequence);
 
                 if (TryCreateLocalHistoryResult(id, provider, out var localResult))
                 {
@@ -207,20 +241,31 @@ namespace TaskbarQuota.Usage
         }
 
         private UsageResult StoreAntigravityFailure(
-            IUsageProvider provider, ProviderErrorKind? kind, string message)
+            IUsageProvider provider, ProviderErrorKind? kind, string message, long observationSequence)
         {
+            if (kind is not (ProviderErrorKind.AuthRequired or ProviderErrorKind.NotInstalled)
+                && TryGetCached(provider.Id, out var last) && last.Fetch is { } fetch
+                && !AntigravityProvider.HasExpiredQuota(fetch.Usage, Clock.GetUtcNow()))
+            {
+                var retained = last.AsFailureFallback(observationSequence, Clock.GetLocalNow(), message,
+                    kind == ProviderErrorKind.RateLimited);
+                Store(provider.Id, retained, FetchCachePolicy.TtlForFailure(kind));
+                return retained;
+            }
             var history = UsageHistoryService.TryLoad(provider.Id, out var localHistory) ? localHistory : null;
             var result = UsageResult.QuotaUnavailable(provider, message, kind, history);
             Store(provider.Id, result, FetchCachePolicy.TtlForFailure(kind));
             return result;
         }
 
-        private async Task<ProviderFetchResult> FetchProviderAsync(IUsageProvider provider, CancellationToken ct)
+        private async Task<ProviderFetchResult> FetchProviderAsync(IUsageProvider provider, bool force, CancellationToken ct)
         {
             ProviderFetchResult fetch;
             try
             {
-                fetch = await provider.FetchUsageAsync(ct).ConfigureAwait(false);
+                fetch = provider is ClaudeProvider claude && force
+                    ? await claude.FetchUsageAsync(ct, manual: true).ConfigureAwait(false)
+                    : await provider.FetchUsageAsync(ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -257,7 +302,7 @@ namespace TaskbarQuota.Usage
         {
             lock (_lock)
             {
-                _cache[id] = new CacheEntry(DateTimeOffset.Now, result, ttl);
+                _cache[id] = new CacheEntry(Clock.GetLocalNow(), result, ttl);
             }
         }
 
@@ -352,10 +397,20 @@ namespace TaskbarQuota.Usage
 
         private bool TryGetValidEntry(ProviderId id, out CacheEntry entry)
         {
-            if (_cache.TryGetValue(id, out entry!) && entry.IsValid &&
-                (id != ProviderId.Antigravity || entry.Result.Fetch is not { } fetch ||
-                    !AntigravityProvider.HasExpiredQuota(fetch.Usage, DateTimeOffset.UtcNow)))
-                return true;
+            if (_cache.TryGetValue(id, out entry!))
+            {
+                var ttl = entry.Ttl;
+                if (id is ProviderId.Claude or ProviderId.Antigravity)
+                {
+                    var interval = ClaudeRefreshPolicy.Interval(
+                        id == ProviderId.Claude ? ClaudeInForeground : AntigravityInForeground);
+                    if (interval > ttl) ttl = interval;
+                }
+                if (Clock.GetLocalNow() - entry.At < ttl &&
+                    (id != ProviderId.Antigravity || entry.Result.Fetch is not { } fetch ||
+                        !AntigravityProvider.HasExpiredQuota(fetch.Usage, Clock.GetUtcNow())))
+                    return true;
+            }
 
             entry = default;
             return false;
@@ -583,10 +638,7 @@ namespace TaskbarQuota.Usage
         private static bool NearlyEqual(double left, double right)
             => Math.Abs(left - right) < 0.0001;
 
-        private readonly record struct CacheEntry(DateTimeOffset At, UsageResult Result, TimeSpan Ttl)
-        {
-            public bool IsValid => DateTimeOffset.Now - At < Ttl;
-        }
+        private readonly record struct CacheEntry(DateTimeOffset At, UsageResult Result, TimeSpan Ttl);
     }
 
     internal static class FetchCachePolicy

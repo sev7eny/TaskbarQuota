@@ -620,7 +620,7 @@ namespace TaskbarQuota
 
             try
             {
-                var fresh = (await _service.FetchAsync(targetProvider, force: true).ConfigureAwait(false))
+                var fresh = (await FetchAutomaticAsync(targetProvider, force: true).ConfigureAwait(false))
                     .WithSource(SourceFor(targetProvider));
                 if (!await _gate.WaitAsync(0).ConfigureAwait(false))
                     return;
@@ -740,7 +740,7 @@ namespace TaskbarQuota
                 if (ProviderDiscoveryService.IsExplicitlyDisabled(target))
                     return;
 
-                var fresh = (await _service.FetchAsync(target, force: true).ConfigureAwait(false))
+                var fresh = (await FetchAutomaticAsync(target, force: true).ConfigureAwait(false))
                     .WithSource(SourceFor(target));
                 if (!fresh.Ok)
                     ForgetOpenCodeProviderObservation(target);
@@ -879,7 +879,7 @@ namespace TaskbarQuota
                 if (ProviderDiscoveryService.IsExplicitlyDisabled(target))
                     return;
 
-                var fresh = (await _service.FetchAsync(target, force: true).ConfigureAwait(false))
+                var fresh = (await FetchAutomaticAsync(target, force: true).ConfigureAwait(false))
                     .WithSource(SourceFor(target));
                 await _gate.WaitAsync().ConfigureAwait(false);
                 try
@@ -905,7 +905,7 @@ namespace TaskbarQuota
         {
             try
             {
-                var result = await _service.FetchAsync(provider, force: true).ConfigureAwait(false);
+                var result = await FetchAutomaticAsync(provider, force: true).ConfigureAwait(false);
                 return result.Ok;
             }
             catch (Exception ex)
@@ -952,7 +952,7 @@ namespace TaskbarQuota
 
             try
             {
-                var result = (await _service.FetchAsync(id).ConfigureAwait(false)).WithSource(SourceFor(id));
+                var result = (await FetchAutomaticAsync(id).ConfigureAwait(false)).WithSource(SourceFor(id));
                 PublishState(result);
             }
             catch (Exception ex)
@@ -966,11 +966,16 @@ namespace TaskbarQuota
             }
         }
 
+        // An automatic UI rebind can force other providers, but only an explicit dashboard
+        // refresh should bypass the Claude and Antigravity polling schedule.
+        private Task<UsageResult> FetchAutomaticAsync(ProviderId id, bool force = false)
+            => _service.FetchAsync(id, force && id is not (ProviderId.Claude or ProviderId.Antigravity));
+
         /// <summary>Fetch all providers (cached) for the multi-provider view.</summary>
         public async Task<IReadOnlyList<UsageResult>> FetchAllAsync(bool force = false)
         {
             var tasks = _service.All
-                .Select(p => Task.Run(() => _service.FetchAsync(p.Id, force)))
+                .Select(p => Task.Run(() => FetchAutomaticAsync(p.Id, force)))
                 .ToArray();
             var results = await Task.WhenAll(tasks).ConfigureAwait(false);
             var sourcedResults = results.Select(result => result.WithSource(SourceFor(result.Id))).ToArray();
@@ -994,7 +999,10 @@ namespace TaskbarQuota
                 var completed = await Task.WhenAny(tasks).ConfigureAwait(false);
                 tasks.Remove(completed);
                 var result = await completed.ConfigureAwait(false);
-                onResult(result.WithSource(SourceFor(result.Id)));
+                var sourced = result.WithSource(SourceFor(result.Id));
+                if (force && result.Id is (ProviderId.Claude or ProviderId.Antigravity))
+                    PublishState(sourced, force: true);
+                onResult(sourced);
             }
         }
 
@@ -1028,7 +1036,7 @@ namespace TaskbarQuota
         }
 
         private async Task<UsageResult> FetchWarmUpResultAsync(IUsageProvider provider)
-            => await _service.FetchAsync(provider.Id, force: true).ConfigureAwait(false);
+            => await FetchAutomaticAsync(provider.Id, force: true).ConfigureAwait(false);
 
         private static void LogWarmUpResult(UsageResult r)
         {
@@ -1107,6 +1115,8 @@ namespace TaskbarQuota
 
                 // Foreground bookkeeping runs on every tick, including the ones that end in the no-tool
                 // early-out below, so the hide grace period keeps counting while nothing is detected.
+                _service.ClaudeInForeground = detected == ProviderId.Claude;
+                _service.AntigravityInForeground = detected == ProviderId.Antigravity;
                 UpdateProviderForeground(detected is not null);
                 if (detected is null)
                     ClearPendingDetectedProvider();
@@ -1185,7 +1195,7 @@ namespace TaskbarQuota
                 // to display it, so only the widget fallback below stays fresh.
                 if (!ProviderDiscoveryService.IsExplicitlyDisabled(target))
                 {
-                    var result = await _service.FetchAsync(target, force).ConfigureAwait(false);
+                    var result = await FetchAutomaticAsync(target, force).ConfigureAwait(false);
                     result = result.WithSource(SourceFor(target));
 
                     // The active provider may have changed while we awaited the network; if so, drop this
@@ -1229,7 +1239,7 @@ namespace TaskbarQuota
             if (WidgetDisplayProvider is not { } widgetTarget || widgetTarget == published)
                 return;
 
-            var widgetResult = await _service.FetchAsync(widgetTarget, force).ConfigureAwait(false);
+            var widgetResult = await FetchAutomaticAsync(widgetTarget, force).ConfigureAwait(false);
             PublishState(widgetResult.WithSource(SourceFor(widgetTarget)), force);
         }
 

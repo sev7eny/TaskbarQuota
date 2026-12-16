@@ -50,7 +50,7 @@ namespace TaskbarQuota.Usage.Providers
         // One OAuth usage request at a time: the endpoint answers a burst with a 429 and Retry-After of an hour.
         private static readonly SemaphoreSlim OAuthRequestGate = new(1, 1);
         private static (DateTimeOffset At, string AccessToken, ProviderFetchResult Result)? _lastOAuthResult;
-        // Minimum gap between usage requests for one token, forced refreshes included. The endpoint's
+        // Reuse recent results for automatic requests. Explicit refresh still respects server cooldowns. The endpoint's
         // budget is shared with Claude Code's own /usage; polling every 60s ran it dry after ~5 requests
         // and froze the widget in 5-minute 429 cooldowns. CodexBar's fastest cadence is also 2 minutes.
         internal static readonly TimeSpan OAuthResultReuseWindow = TimeSpan.FromMinutes(2);
@@ -68,13 +68,16 @@ namespace TaskbarQuota.Usage.Providers
         public string WeeklyLabel => "Weekly";
         public BillingKind Billing => BillingKind.Subscription;
 
-        public async Task<ProviderFetchResult> FetchUsageAsync(CancellationToken ct = default)
+        public Task<ProviderFetchResult> FetchUsageAsync(CancellationToken ct = default)
+            => FetchUsageAsync(ct, manual: false);
+
+        internal async Task<ProviderFetchResult> FetchUsageAsync(CancellationToken ct, bool manual)
         {
             if (ShouldForceLoginFlow())
             {
                 var freshLogin = await ClaudeOAuth.GetValidTokensAsync(ct).ConfigureAwait(false);
                 if (freshLogin != null && ClaudeOAuth.WasStoreWrittenAfter(ProcessStartedAt))
-                    return await FetchWithOAuthTokenAsync(freshLogin, ct).ConfigureAwait(false);
+                    return await FetchWithOAuthTokenAsync(freshLogin, ct, manual).ConfigureAwait(false);
 
                 throw new ProviderException(ProviderErrorKind.AuthRequired, "Login with Claude required.");
             }
@@ -86,7 +89,7 @@ namespace TaskbarQuota.Usage.Providers
             // account you logged into (cookie-free, survives Chrome App-Bound Encryption).
             var oauth = await ClaudeOAuth.GetValidTokensAsync(ct).ConfigureAwait(false);
             if (oauth != null)
-                return await FetchWithOAuthTokenAsync(oauth, ct).ConfigureAwait(false);
+                return await FetchWithOAuthTokenAsync(oauth, ct, manual).ConfigureAwait(false);
 
             Credentials creds;
             try
@@ -106,7 +109,7 @@ namespace TaskbarQuota.Usage.Providers
             await OAuthRequestGate.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                if (await TryReuseOrRateLimitedAsync(creds.AccessToken, ct).ConfigureAwait(false) is { } early)
+                if (await TryReuseOrRateLimitedAsync(creds.AccessToken, ct, manual).ConfigureAwait(false) is { } early)
                     return early;
 
                 // An expired token can only answer 401, so skip the request and go straight to the refresh decision.
@@ -126,13 +129,13 @@ namespace TaskbarQuota.Usage.Providers
             }
         }
 
-        private static async Task<ProviderFetchResult> FetchWithOAuthTokenAsync(Services.ClaudeTokens oauth, CancellationToken ct)
+        private static async Task<ProviderFetchResult> FetchWithOAuthTokenAsync(Services.ClaudeTokens oauth, CancellationToken ct, bool manual)
         {
             var creds = new Credentials(oauth.AccessToken, oauth.SubscriptionType, oauth.RateLimitTier);
             await OAuthRequestGate.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                if (await TryReuseOrRateLimitedAsync(oauth.AccessToken, ct).ConfigureAwait(false) is { } early)
+                if (await TryReuseOrRateLimitedAsync(oauth.AccessToken, ct, manual).ConfigureAwait(false) is { } early)
                     return early;
 
                 using var resp = await SendUsageRequestAsync(oauth.AccessToken, ct).ConfigureAwait(false);
@@ -215,9 +218,9 @@ namespace TaskbarQuota.Usage.Providers
             }
         }
 
-        private static async Task<ProviderFetchResult?> TryReuseOrRateLimitedAsync(string accessToken, CancellationToken ct)
+        private static async Task<ProviderFetchResult?> TryReuseOrRateLimitedAsync(string accessToken, CancellationToken ct, bool manual)
         {
-            if (RecentOAuthResult(accessToken, DateTimeOffset.Now) is { } recent)
+            if (!manual && RecentOAuthResult(accessToken, DateTimeOffset.Now) is { } recent)
                 return recent;
 
             if (OAuthRateLimitedUntil(accessToken) is not { } until)
