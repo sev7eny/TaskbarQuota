@@ -381,6 +381,15 @@ namespace TaskbarQuota.Controls
             SetBars();
             AnimateRender(isFirstReveal, providerSwitch: providerChanged);
 
+            if (result.Fetch?.SourceLabel == "Magpie" && usage.Secondary is { } second)
+            {
+                string metric = WidgetSettingsService.CurrentPercentageMode == PercentageDisplayMode.Remaining ? "剩餘" : "已用";
+                string Describe(RateWindow w) => w.IsIncluded
+                    ? $"{w.Label}  {metric} {WidgetSettingsService.FormatDisplayPercent(w.UsedPercent)}  ·  {w.ResetAt?.ToLocalTime():MM/dd HH:mm} 重置"
+                    : w.Label ?? "待更新";
+                ToolTipService.SetToolTip(this, $"Codex · Magpie\n{Describe(usage.Primary)}\n{Describe(second)}");
+                return;
+            }
             var tooltipLines = _rows.Select(FormatTooltipLine);
             var plan = FormatPlanLabel(result.Id, widgetName, usage.LoginMethod);
             var costTooltip = WidgetCostTooltipLine(result.Id, usage.Cost);
@@ -579,6 +588,19 @@ namespace TaskbarQuota.Controls
 
             if (result.Id == ProviderId.Codex)
             {
+                if (result.Fetch?.SourceLabel == "Magpie" && usage.Secondary is { } second)
+                {
+                    var accounts = new List<WidgetUsageRow>();
+                    void AddAccount(string key, string number, RateWindow w)
+                    {
+                        if (!WidgetSettingsService.IsRowVisible(result.Id, key)) return;
+                        accounts.Add(w.IsIncluded ? WindowRow(number + "週", w) :
+                            new WidgetUsageRow(number, 0, w.Label![2..], HasBar: false));
+                    }
+                    AddAccount(WidgetSettingsService.RowPrimary, "①", usage.Primary);
+                    AddAccount(WidgetSettingsService.RowSecondary, "②", second);
+                    return accounts;
+                }
                 var rows = BuildBaseRows(result, usage);
                 // Codex credits (raw balance, or used/limit when the API reports a real cap). Lets org/
                 // Business plans surface credits in the widget — the only meter they have. See issue #12.
@@ -2047,6 +2069,7 @@ namespace TaskbarQuota.Controls
             parts.Add(window.UsedPercent.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
             parts.Add(window.WindowMinutes?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty);
             parts.Add(window.IsIncluded ? "included" : "not-included");
+            parts.Add(window.Label ?? string.Empty);
             parts.Add(window.ResetDescription ?? string.Empty);
         }
 

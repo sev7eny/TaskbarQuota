@@ -275,10 +275,10 @@ internal static class QuotaAlertEvaluator
     private static IEnumerable<QuotaAlertWindow> EnumerateWindows(UsageSnapshot usage)
     {
         if (usage.HasPrimaryWindow && usage.Primary.IsIncluded)
-            yield return new QuotaAlertWindow("primary", "Session", usage.Primary);
+            yield return new QuotaAlertWindow("primary", usage.Primary.Label ?? "Session", usage.Primary);
 
         if (usage.Secondary is { IsIncluded: true } secondary)
-            yield return new QuotaAlertWindow("secondary", "Weekly", secondary);
+            yield return new QuotaAlertWindow("secondary", secondary.Label ?? "Weekly", secondary);
 
         if (usage.ModelSpecific is { IsIncluded: true } model)
             yield return new QuotaAlertWindow("model", "Model", model);

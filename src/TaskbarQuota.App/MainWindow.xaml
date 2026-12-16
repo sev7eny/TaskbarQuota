@@ -30,7 +30,7 @@
             <muxc:NavigationView.MenuItems>
                 <muxc:NavigationViewItem x:Name="CostNavigationItem"
                                          AutomationProperties.AutomationId="CostNavItem"
-                                         Content="Cost"
+                                         Content="費用"
                                          Tag="cost">
                     <muxc:NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE9D2;" />
@@ -39,7 +39,7 @@
                 <muxc:NavigationViewItemSeparator />
                 <muxc:NavigationViewItem x:Name="ProvidersNavigationItem"
                                          AutomationProperties.AutomationId="ProvidersNavItem"
-                                         Content="Providers"
+                                         Content="服務"
                                          IsExpanded="True"
                                          SelectsOnInvoked="False">
                     <muxc:NavigationViewItem.Icon>

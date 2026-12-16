@@ -36,7 +36,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                <TextBlock Text="Agent activity"
+                <TextBlock Text="代理活動"
                            Style="{StaticResource SubtitleTextBlockStyle}"
                            VerticalAlignment="Center"/>
                 <ToggleButton x:Name="ActivityMonitoringButton"
@@ -46,8 +46,8 @@
                               Click="ActivityMonitoringButton_Click"
                               AutomationProperties.Name="Monitor local agent activity"
                               AutomationProperties.AutomationId="FlyoutActivityMonitoringButton"
-                              ToolTipService.ToolTip="Monitor local agent activity">
-                    <TextBlock Text="Monitoring"/>
+                              ToolTipService.ToolTip="監控本機代理活動">
+                    <TextBlock Text="監控"/>
                 </ToggleButton>
                 <ToggleButton x:Name="ActivityWidgetButton"
                               Grid.Column="2"
@@ -56,8 +56,8 @@
                               Click="ActivityWidgetButton_Click"
                               AutomationProperties.Name="Show agent activity in usage widget"
                               AutomationProperties.AutomationId="FlyoutActivityWidgetButton"
-                              ToolTipService.ToolTip="Show agent activity in usage widget">
-                    <TextBlock Text="Activity Widget"/>
+                              ToolTipService.ToolTip="在用量小工具顯示代理活動">
+                    <TextBlock Text="活動小工具"/>
                 </ToggleButton>
             </Grid>
             <TextBlock x:Name="ActivityEmptyState"
@@ -65,7 +65,7 @@
                        Margin="0,24,0,0"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Top"
-                       Text="No recent agent activity"
+                       Text="最近沒有代理活動"
                        Style="{StaticResource BodyTextBlockStyle}"/>
             <ScrollViewer x:Name="ActivityScrollViewer"
                           Grid.Row="2"
@@ -105,8 +105,8 @@
                                   Click="FloatingSurfaceButton_Click"
                                   AutomationProperties.Name="Show usage as floating window"
                                   AutomationProperties.AutomationId="FlyoutFloatingSurfaceButton"
-                                  ToolTipService.ToolTip="Show usage as a floating always-on-top window instead of the taskbar">
-                        <TextBlock x:Name="FloatingSurfaceButtonLabel" Text="Floating"/>
+                                  ToolTipService.ToolTip="將用量顯示於置頂浮動視窗">
+                        <TextBlock x:Name="FloatingSurfaceButtonLabel" Text="浮動視窗"/>
                     </ToggleButton>
                     <Grid x:Name="FloatingOpacitySliderHost"
                           Width="160"
@@ -149,7 +149,7 @@
                             AutomationProperties.Name="Agent activity"
                             AutomationProperties.AutomationId="FlyoutActivityButton"
                             Click="ActivityButton_Click"
-                            ToolTipService.ToolTip="Agent activity">
+                            ToolTipService.ToolTip="代理活動">
                         <FontIcon Glyph="&#xE7F4;"
                                   FontSize="16"
                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -171,7 +171,7 @@
                             AutomationProperties.Name="Cost"
                             AutomationProperties.AutomationId="FlyoutCostButton"
                             Click="CostButton_Click"
-                            ToolTipService.ToolTip="Cost">
+                            ToolTipService.ToolTip="費用">
                         <FontIcon Glyph="&#xE9D2;"
                                   FontSize="16"
                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -193,7 +193,7 @@
                             AutomationProperties.Name="Settings"
                             AutomationProperties.AutomationId="FlyoutSettingsButton"
                             Click="SettingsButton_Click"
-                            ToolTipService.ToolTip="Settings">
+                            ToolTipService.ToolTip="設定">
                         <FontIcon Glyph="&#xE713;"
                                   FontSize="16"
                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>

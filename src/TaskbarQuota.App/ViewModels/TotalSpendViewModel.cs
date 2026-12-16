@@ -19,28 +19,28 @@ namespace TaskbarQuota.ViewModels
         [ObservableProperty] public partial bool IsLoading { get; set; }
         [ObservableProperty] public partial Visibility IsLoadingVisibility { get; private set; } = Visibility.Collapsed;
         [ObservableProperty] public partial Visibility EmptyVisibility { get; private set; } = Visibility.Collapsed;
-        [ObservableProperty] public partial string HeadlineLabel { get; private set; } = "Raw token cost";
+        [ObservableProperty] public partial string HeadlineLabel { get; private set; } = "詞元原價估算";
         [ObservableProperty] public partial string FormattedCenterValue { get; private set; } = "$0.00";
         [ObservableProperty] public partial string HeadlineDetail { get; private set; } = "* if billed at full API rate";
         [ObservableProperty] public partial string RingCenterValue { get; private set; } = "$0.00";
-        [ObservableProperty] public partial string RingCenterUnit { get; private set; } = "API estimate";
-        [ObservableProperty] public partial string RingTooltip { get; private set; } = "Raw token cost: $0.00";
-        [ObservableProperty] public partial string RingAutomationName { get; private set; } = "Raw token cost, $0.00";
+        [ObservableProperty] public partial string RingCenterUnit { get; private set; } = "API 估算";
+        [ObservableProperty] public partial string RingTooltip { get; private set; } = "詞元原價估算: $0.00";
+        [ObservableProperty] public partial string RingAutomationName { get; private set; } = "詞元原價估算, $0.00";
         [ObservableProperty] public partial string PeriodSubtitle { get; private set; } = string.Empty;
-        [ObservableProperty] public partial string ChartTitle { get; private set; } = "Daily cost";
+        [ObservableProperty] public partial string ChartTitle { get; private set; } = "每日費用";
         [ObservableProperty] public partial Visibility ModelBreakdownVisibility { get; private set; } = Visibility.Visible;
         [ObservableProperty] public partial Visibility DayBreakdownVisibility { get; private set; } = Visibility.Collapsed;
 
         [ObservableProperty] public partial string TotalTokensText { get; private set; } = "0";
         [ObservableProperty] public partial string TotalTokensDetail { get; private set; } = "0 per active day";
         [ObservableProperty] public partial string CachedInputText { get; private set; } = "0";
-        [ObservableProperty] public partial string CachedInputDetail { get; private set; } = "0% of observed input";
+        [ObservableProperty] public partial string CachedInputDetail { get; private set; } = "占輸入量 0%";
         [ObservableProperty] public partial string UncachedInputText { get; private set; } = "0";
         [ObservableProperty] public partial string UncachedInputDetail { get; private set; } = "0 cache writes";
         [ObservableProperty] public partial string OutputText { get; private set; } = "0";
-        [ObservableProperty] public partial string OutputDetail { get; private set; } = "includes 0 reasoning";
+        [ObservableProperty] public partial string OutputDetail { get; private set; } = "含推理詞元 0";
         [ObservableProperty] public partial string CacheSavingsText { get; private set; } = "$0.00";
-        [ObservableProperty] public partial string CacheSavingsDetail { get; private set; } = "vs full input rates";
+        [ObservableProperty] public partial string CacheSavingsDetail { get; private set; } = "相較完整輸入費率";
         [ObservableProperty] public partial IReadOnlyList<UsageChartDayViewModel> ChartDays { get; private set; } = Array.Empty<UsageChartDayViewModel>();
 
         public ObservableCollection<TotalSpendSliceViewModel> ProviderSlices { get; } = new();
@@ -129,7 +129,7 @@ namespace TaskbarQuota.ViewModels
             var days = DaysInPeriod(SelectedPeriod);
             var until = DateTime.Today;
             var since = until.AddDays(-(days - 1));
-            PeriodSubtitle = days == 1 ? $"Today · {until:MMM d}" : $"{since:MMM d} to {until:MMM d}";
+            PeriodSubtitle = days == 1 ? $"今天 · {until:MM/dd}" : $"{since:MM/dd} 至 {until:MM/dd}";
 
             var providerPeriods = new List<(UsageResult Result, UsagePeriod Period)>();
             foreach (var item in histories)
@@ -151,31 +151,31 @@ namespace TaskbarQuota.ViewModels
             var observedInput = totalBreakdown.Input + totalBreakdown.CacheRead;
             var cachedShare = observedInput == 0 ? 0 : (double)totalBreakdown.CacheRead / observedInput;
 
-            HeadlineLabel = SelectedMetric == "tokens" ? "Processed tokens" : "Raw token cost";
+            HeadlineLabel = SelectedMetric == "tokens" ? "已處理詞元" : "詞元原價估算";
             FormattedCenterValue = SelectedMetric == "tokens" ? $"{totalTokens:N0}" : $"${totalCost:F2}";
             HeadlineDetail = SelectedMetric == "tokens"
-                ? $"Input, cache reads and output across {sessions:N0} sessions."
-                : "API-equivalent estimate; subscription billing may differ";
+                ? $"共 {sessions:N0} 次工作階段的輸入、快取讀取與輸出。"
+                : "依 API 費率估算，實際訂閱費用可能不同";
             RingCenterValue = SelectedMetric == "tokens"
                 ? FormatCompactValue(totalTokens)
                 : FormatCompactCost(totalCost);
-            RingCenterUnit = SelectedMetric == "tokens" ? "tokens" : "API estimate";
+            RingCenterUnit = SelectedMetric == "tokens" ? "詞元" : "API 估算";
             RingTooltip = $"{HeadlineLabel}: {FormattedCenterValue}{Environment.NewLine}{HeadlineDetail}";
             RingAutomationName = $"{HeadlineLabel}, {FormattedCenterValue}. {PeriodSubtitle}.";
-            ChartTitle = SelectedMetric == "tokens" ? "Daily processed tokens" : "Daily cost";
+            ChartTitle = SelectedMetric == "tokens" ? "每日處理詞元數" : "每日費用";
 
             TotalTokensText = $"{totalTokens:N0}";
-            TotalTokensDetail = $"{dailyAverage:N0} per active day";
+            TotalTokensDetail = $"使用日平均 {dailyAverage:N0}";
             CachedInputText = $"{totalBreakdown.CacheRead:N0}";
-            CachedInputDetail = $"{cachedShare:P1} of observed input";
+            CachedInputDetail = $"占輸入量 {cachedShare:P1}";
             UncachedInputText = $"{totalBreakdown.Input:N0}";
-            UncachedInputDetail = $"{totalBreakdown.CacheWrite:N0} cache writes";
+            UncachedInputDetail = $"快取寫入 {totalBreakdown.CacheWrite:N0}";
             OutputText = $"{totalBreakdown.Output:N0}";
-            OutputDetail = $"includes {totalBreakdown.Reasoning:N0} reasoning";
+            OutputDetail = $"含推理詞元 {totalBreakdown.Reasoning:N0}";
             CacheSavingsText = $"${cacheSavings:F2}";
             CacheSavingsDetail = totalCost > 0
-                ? $"{cacheSavings / totalCost:F1}x raw token cost"
-                : "vs full input rates";
+                ? $"相當於原價的 {cacheSavings / totalCost:F1} 倍"
+                : "相較完整輸入費率";
 
             BuildProviderSlices(providerPeriods, totalCost, totalTokens);
             BuildChart(dayLookup, since, until);
@@ -348,13 +348,13 @@ namespace TaskbarQuota.ViewModels
 
         private void ResetEmpty()
         {
-            HeadlineLabel = "Raw token cost";
+            HeadlineLabel = "詞元原價估算";
             FormattedCenterValue = "$0.00";
-            HeadlineDetail = "No local provider usage history found";
+            HeadlineDetail = "找不到本機用量紀錄";
             RingCenterValue = "$0.00";
-            RingCenterUnit = "API estimate";
-            RingTooltip = "Raw token cost: $0.00";
-            RingAutomationName = "Raw token cost, $0.00. No local provider usage history found.";
+            RingCenterUnit = "API 估算";
+            RingTooltip = "詞元原價估算: $0.00";
+            RingAutomationName = "詞元原價估算, $0.00. 找不到本機用量紀錄.";
             ChartDays = Array.Empty<UsageChartDayViewModel>();
         }
     }
@@ -399,7 +399,7 @@ namespace TaskbarQuota.ViewModels
         {
             ProviderName = provider;
             ModelName = model;
-            CostText = cost.HasValue ? $"${cost.Value:F2}" : "Not priced";
+            CostText = cost.HasValue ? $"${cost.Value:F2}" : "未定價";
             ShareText = cost.HasValue && totalCost > 0 ? $"{cost.Value / totalCost:P1}" : "—";
             TokensText = $"{tokens:N0}";
         }

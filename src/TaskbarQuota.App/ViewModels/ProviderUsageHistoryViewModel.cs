@@ -48,9 +48,9 @@ namespace TaskbarQuota.ViewModels
 
             var periods = new[]
             {
-                new ProviderUsagePeriodRowViewModel("Today", history.Today),
-                new ProviderUsagePeriodRowViewModel("Yesterday", history.Yesterday),
-                new ProviderUsagePeriodRowViewModel("Last 30 Days", history.Last30Days),
+                new ProviderUsagePeriodRowViewModel("今天", history.Today),
+                new ProviderUsagePeriodRowViewModel("昨天", history.Yesterday),
+                new ProviderUsagePeriodRowViewModel("近 30 天", history.Last30Days),
             };
             var byDate = history.Daily
                 .Select(usage => (Usage: usage, Parsed: ParseDate(usage.Date)))
@@ -81,12 +81,12 @@ namespace TaskbarQuota.ViewModels
         internal static string FormatTokens(ulong tokens)
         {
             if (tokens >= 1_000_000_000)
-                return $"{tokens / 1_000_000_000d:0.##}B tokens";
+                return $"{tokens / 1_000_000_000d:0.##}B 詞元";
             if (tokens >= 1_000_000)
-                return $"{tokens / 1_000_000d:0.##}M tokens";
+                return $"{tokens / 1_000_000d:0.##}M 詞元";
             if (tokens >= 1_000)
-                return $"{tokens / 1_000d:0.##}K tokens";
-            return $"{tokens:N0} tokens";
+                return $"{tokens / 1_000d:0.##}K 詞元";
+            return $"{tokens:N0} 詞元";
         }
     }
 
@@ -103,8 +103,8 @@ namespace TaskbarQuota.ViewModels
             HasData = period is not null;
             if (period is null)
             {
-                Reading = "No data";
-                TooltipText = $"{label}: no local usage data";
+                Reading = "無資料";
+                TooltipText = $"{label}: 沒有本機用量資料";
                 return;
             }
 
@@ -113,10 +113,10 @@ namespace TaskbarQuota.ViewModels
                 ? $"${cost:N2} · {tokens}"
                 : tokens;
             var figures = period.EstimatedCostUsd is { } exactCost
-                ? $"${exactCost:N2} · {period.Tokens:N0} tokens"
-                : $"{period.Tokens:N0} tokens · cost unavailable";
+                ? $"${exactCost:N2} · {period.Tokens:N0} 詞元"
+                : $"{period.Tokens:N0} 詞元 · 缺少費用資料";
             TooltipText = period.CostEstimated && period.EstimatedCostUsd.HasValue
-                ? $"{figures}\nAPI-equivalent estimate; subscription billing may differ"
+                ? $"{figures}\n依 API 費率估算，實際訂閱費用可能不同"
                 : figures;
         }
     }
@@ -134,8 +134,8 @@ namespace TaskbarQuota.ViewModels
             Tokens = usage?.Tokens ?? 0;
             CostUsd = usage?.EstimatedCostUsd;
             TooltipText = CostUsd is { } cost
-                ? $"{Date:dddd, MMM d}: {Tokens:N0} tokens · ${cost:N2}"
-                : $"{Date:dddd, MMM d}: {Tokens:N0} tokens";
+                ? $"{Date:dddd, MMM d}: {Tokens:N0} 詞元 · ${cost:N2}"
+                : $"{Date:dddd, MMM d}: {Tokens:N0} 詞元";
         }
     }
 }

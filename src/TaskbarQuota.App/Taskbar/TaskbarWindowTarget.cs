@@ -148,7 +148,7 @@ namespace TaskbarQuota.Taskbar
 
         internal static string FormatScreenLabel(int ordinal, bool isPrimary, bool includePrimarySuffix = true)
         {
-            string label = $"Screen {Math.Max(1, ordinal)}";
+            string label = $"螢幕 {Math.Max(1, ordinal)}";
             return includePrimarySuffix && isPrimary ? $"{label} (primary)" : label;
         }
 
@@ -171,7 +171,7 @@ namespace TaskbarQuota.Taskbar
             }
 
             int number = TryGetDisplayNumber(displayKey);
-            return number > 0 ? $"Screen {number}" : "this screen";
+            return number > 0 ? $"螢幕 {number}" : "此螢幕";
         }
 
         internal static IReadOnlyList<TaskbarWindowTarget> OrderForDisplay(

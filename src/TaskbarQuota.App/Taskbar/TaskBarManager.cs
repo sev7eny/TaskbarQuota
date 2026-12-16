@@ -537,20 +537,20 @@ namespace TaskbarQuota.Taskbar
 
         private static void CreateTrayIcon(bool clickThrough)
         {
-            var open = new PopupMenuItem("Open TaskbarQuota", (_, _) => _dispatcher?.TryEnqueue(() => _showMainWindow?.Invoke()));
-            var activity = new PopupMenuItem("Open agent activity", (_, _) => _dispatcher?.TryEnqueue(
+            var open = new PopupMenuItem("開啟 TaskbarQuota", (_, _) => _dispatcher?.TryEnqueue(() => _showMainWindow?.Invoke()));
+            var activity = new PopupMenuItem("開啟代理活動", (_, _) => _dispatcher?.TryEnqueue(
                 () => ToggleActivityFlyout(anchorHandle: null, selectedActivityId: null)));
-            var move = new PopupMenuItem("Move usage widget", (_, _) => _dispatcher?.TryEnqueue(StartMoveActiveSurface));
-            var reset = new PopupMenuItem("Reset widget positions", (_, _) => _dispatcher?.TryEnqueue(ResetActiveSurfacePositions));
+            var move = new PopupMenuItem("移動用量小工具", (_, _) => _dispatcher?.TryEnqueue(StartMoveActiveSurface));
+            var reset = new PopupMenuItem("重置小工具位置", (_, _) => _dispatcher?.TryEnqueue(ResetActiveSurfacePositions));
             // Always reachable escape hatch: a click-through floating window cannot be right-clicked.
             _clickThroughMenuItem = new PopupMenuItem(
-                "Floating widget click-through (hold Ctrl to interact)",
+                "浮動小工具滑鼠穿透（按住 Ctrl 操作）",
                 (_, _) => _dispatcher?.TryEnqueue(
                     () => WidgetSettingsService.ApplyFloatingClickThrough(!WidgetSettingsService.FloatingClickThrough)))
             {
                 Checked = clickThrough,
             };
-            var quit = new PopupMenuItem("Quit", (_, _) => _dispatcher?.TryEnqueue(App.Quit));
+            var quit = new PopupMenuItem("結束", (_, _) => _dispatcher?.TryEnqueue(App.Quit));
 
             System.Drawing.Icon? icon = null;
             try

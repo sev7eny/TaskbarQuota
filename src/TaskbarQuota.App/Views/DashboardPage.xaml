@@ -35,7 +35,7 @@
                                   Padding="6"
                                   MinWidth="32"
                                   MinHeight="32"
-                                  ToolTipService.ToolTip="Show in usage widget"
+                                  ToolTipService.ToolTip="在用量小工具中顯示"
                                   Click="WidgetRowVisibility_Click">
                         <FontIcon Glyph="&#xE890;" FontSize="12"/>
                     </ToggleButton>
@@ -105,7 +105,7 @@
                               Padding="6"
                               MinWidth="32"
                               MinHeight="32"
-                              ToolTipService.ToolTip="Show in usage widget"
+                              ToolTipService.ToolTip="在用量小工具中顯示"
                               Click="WidgetRowVisibility_Click">
                     <FontIcon Glyph="&#xE890;" FontSize="12"/>
                 </ToggleButton>
@@ -160,7 +160,7 @@
                     <StackPanel Spacing="4">
                         <TextBlock Text="{x:Bind SetupTitle}" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                         <TextBlock Text="{x:Bind SetupHint}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap"/>
-                        <HyperlinkButton Content="Learn more" Tag="{x:Bind ProviderId}" Visibility="{x:Bind SetupUrlVisibility}" Click="OpenSetupUrl_Click" HorizontalAlignment="Left"/>
+                        <HyperlinkButton Content="瞭解更多" Tag="{x:Bind ProviderId}" Visibility="{x:Bind SetupUrlVisibility}" Click="OpenSetupUrl_Click" HorizontalAlignment="Left"/>
                     </StackPanel>
                 </Border>
 
@@ -170,7 +170,7 @@
                               Severity="Informational"
                               Message="{x:Bind Error}">
                     <muxc:InfoBar.ActionButton>
-                        <HyperlinkButton Content="Fix"
+                        <HyperlinkButton Content="修復"
                                          Tag="{x:Bind ProviderId}"
                                          Visibility="{x:Bind FixVisibility}"
                                          AutomationProperties.Name="Fix credentials"
@@ -227,7 +227,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
-                                   Text="Quota pricing"
+                                   Text="額度計價"
                                    Style="{StaticResource BodyStrongTextBlockStyle}"
                                    VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="1"
@@ -269,13 +269,13 @@
                                           Padding="6"
                                           MinWidth="32"
                                           MinHeight="32"
-                                          ToolTipService.ToolTip="Show in usage widget"
+                                          ToolTipService.ToolTip="在用量小工具中顯示"
                                           Click="WidgetRowVisibility_Click">
                                 <FontIcon Glyph="&#xE890;" FontSize="12"/>
                             </ToggleButton>
                         </Border>
                         <TextBlock Grid.Column="1" Grid.Row="0"
-                                   Text="Credits"
+                                   Text="點數"
                                    Style="{StaticResource BodyStrongTextBlockStyle}"
                                    VerticalAlignment="Center"/>
                         <ProgressBar Grid.Column="1" Grid.Row="1"
@@ -331,7 +331,7 @@
                                           Padding="6"
                                           MinWidth="32"
                                           MinHeight="32"
-                                          ToolTipService.ToolTip="Show in usage widget"
+                                          ToolTipService.ToolTip="在用量小工具中顯示"
                                           Click="WidgetRowVisibility_Click">
                                 <FontIcon Glyph="&#xE890;" FontSize="12"/>
                             </ToggleButton>
@@ -343,7 +343,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0"
-                                       Text="Reset Credits"
+                                       Text="重置次數"
                                        Style="{StaticResource BodyStrongTextBlockStyle}"
                                        VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1"
@@ -394,7 +394,7 @@
                                           Padding="6"
                                           MinWidth="32"
                                           MinHeight="32"
-                                          ToolTipService.ToolTip="Show in usage widget"
+                                          ToolTipService.ToolTip="在用量小工具中顯示"
                                           Click="WidgetRowVisibility_Click">
                                 <FontIcon Glyph="&#xE890;" FontSize="12"/>
                             </ToggleButton>
@@ -406,7 +406,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0"
-                                       Text="Additional usage"
+                                       Text="額外用量"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Style="{StaticResource BodyTextBlockStyle}"
                                        VerticalAlignment="Center"/>
@@ -423,7 +423,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0"
-                                       Text="Spend"
+                                       Text="費用"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Style="{StaticResource BodyTextBlockStyle}"
                                        VerticalAlignment="Center"/>
@@ -496,9 +496,9 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
-                            <TextBlock Text="Use AI normally"
+                            <TextBlock Text="照常使用 AI"
                                        Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                            <TextBlock Text="Open Claude or your coding apps normally. TaskbarQuota follows the active app, browser tab, or terminal."
+                            <TextBlock Text="開啟 Claude 或程式開發工具，TaskbarQuota 會自動追蹤使用中的應用程式、瀏覽器分頁或終端機。"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Style="{StaticResource BodyTextBlockStyle}"
                                        TextWrapping="Wrap"/>
@@ -518,11 +518,11 @@
                                     Grid.ColumnSpan="2"
                                     Orientation="Horizontal"
                                     Spacing="8">
-                            <Button Content="Login with Claude"
+                            <Button Content="登入 Claude"
                                     Tag="Claude"
                                     AutomationProperties.AutomationId="OnboardingConnectClaudeButton"
                                     Click="OnboardingConnect_Click"/>
-                            <Button Content="Open settings"
+                            <Button Content="開啟設定"
                                     AutomationProperties.AutomationId="OnboardingOpenSettingsButton"
                                     Click="OnboardingOpenSettings_Click"/>
                         </StackPanel>
@@ -572,7 +572,7 @@
                                              Click="OpenUsageDashboard_Click"
                                              Padding="4,2">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <TextBlock Text="Usage dashboard" Style="{StaticResource BodyTextBlockStyle}"/>
+                                    <TextBlock Text="用量總覽" Style="{StaticResource BodyTextBlockStyle}"/>
                                     <FontIcon Glyph="&#xE8A7;" FontSize="12"/>
                                 </StackPanel>
                             </HyperlinkButton>
@@ -591,7 +591,7 @@
                                     VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE72C;" FontSize="14"/>
-                                    <TextBlock Text="Refresh"/>
+                                    <TextBlock Text="重新整理"/>
                                 </StackPanel>
                             </Button>
                             <ToggleButton x:Name="ProviderPinToggle"
@@ -603,7 +603,7 @@
                                           Tag="{x:Bind ViewModel.SelectedCard, Mode=OneWay}"
                                           VerticalAlignment="Center"
                                           MinWidth="76"
-                                          ToolTipService.ToolTip="Keep this provider in the usage widget even when another tool is active"
+                                          ToolTipService.ToolTip="切換應用程式時仍在小工具顯示此服務"
                                           Click="ProviderPinToggle_Click">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE718;" FontSize="14"/>
@@ -625,7 +625,7 @@
                             <Button x:Name="ShareProviderButton"
                                     AutomationProperties.AutomationId="ShareProviderButton"
                                     AutomationProperties.Name="Share provider summary"
-                                    ToolTipService.ToolTip="Copy this provider summary as an image"
+                                    ToolTipService.ToolTip="複製此服務的摘要圖片"
                                     Click="ShareProvider_Click"
                                     VerticalAlignment="Center">
                                 <FontIcon Glyph="&#xE72D;" FontSize="14"/>
@@ -665,7 +665,7 @@
         <!-- Explains a refused pin. A tooltip on the button is no use here: the user has just clicked it
              and watched nothing happen, so the reason has to appear without being hunted for. -->
         <muxc:TeachingTip x:Name="PinBlockedTip"
-                          Title="Can't pin this provider"
+                          Title="無法固定此服務"
                           PreferredPlacement="Bottom"
                           IsLightDismissEnabled="True"/>
         <muxc:TeachingTip x:Name="ProviderShareTip"

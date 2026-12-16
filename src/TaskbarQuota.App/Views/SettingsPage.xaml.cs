@@ -102,7 +102,7 @@ namespace TaskbarQuota.Views
             RebuildMutedProviderSettings();
             RebuildIconColorSettings();
             RefreshProviderOrder();
-            VersionLabel.Text = $"Version {AppVersion.GetDisplayLabel()}";
+            VersionLabel.Text = $"版本 {AppVersion.GetDisplayLabel()} · 繁中雙帳號版";
             if (GitHubStarService.IsMarkedStarred())
                 ShowStarred();
             Loaded += async (_, _) =>
@@ -166,8 +166,8 @@ namespace TaskbarQuota.Views
                 _providerRows[item.Id] = toggles;
 
                 var content = new StackPanel { Spacing = 8, MinWidth = 180 };
-                content.Children.Add(CreateProviderToggleRow("Dashboard", item, ProviderToggleKind.Dashboard, toggles));
-                content.Children.Add(CreateProviderToggleRow("Widget", item, ProviderToggleKind.Widget, toggles));
+                content.Children.Add(CreateProviderToggleRow("總覽", item, ProviderToggleKind.Dashboard, toggles));
+                content.Children.Add(CreateProviderToggleRow("小工具", item, ProviderToggleKind.Widget, toggles));
                 content.Children.Add(CreateProviderPinRow(item, toggles));
                 card.Content = content;
 
@@ -243,7 +243,7 @@ namespace TaskbarQuota.Views
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             row.Children.Add(new TextBlock
             {
-                Text = "Pin",
+                Text = "固定",
                 Width = 72,
                 VerticalAlignment = VerticalAlignment.Center,
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
@@ -382,7 +382,7 @@ namespace TaskbarQuota.Views
                     userChanged = true;
             };
 
-            var resetButton = new Button { Content = "Reset to default", HorizontalAlignment = HorizontalAlignment.Left };
+            var resetButton = new Button { Content = "還原預設值", HorizontalAlignment = HorizontalAlignment.Left };
             AutomationProperties.SetName(resetButton, $"Reset {item.DisplayName} icon color");
 
             var flyoutContent = new StackPanel { Spacing = 8 };
@@ -482,7 +482,7 @@ namespace TaskbarQuota.Views
 
             PinBlockedBar.IsOpen = false;
             ViewModel.ApplyPinned(item, option.IsPinned);
-            // The normal-mode "Pinned" option has no destination semantics and must preserve the saved
+            // The normal-mode "已固定" option has no destination semantics and must preserve the saved
             // adaptive destination. In adaptive mode, an empty destination deliberately means follow app.
             if (option.IsPinned && !option.MatchesAnyDestination)
                 WidgetSettingsService.SetPinnedProviderDisplay(item.Id, option.DisplayKey);
@@ -555,7 +555,7 @@ namespace TaskbarQuota.Views
             try
             {
                 TaskbarPlacementCombo.Items.Clear();
-                AddTaskbarPlacementOption(new("All screens", TaskbarPlacementMode.AllDisplays));
+                AddTaskbarPlacementOption(new("所有螢幕", TaskbarPlacementMode.AllDisplays));
 
                 var seen = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
                 IReadOnlyList<TaskbarWindowTarget> targets = System.Array.Empty<TaskbarWindowTarget>();
@@ -585,7 +585,7 @@ namespace TaskbarQuota.Views
                         target.DisplayKey));
                 }
 
-                AddTaskbarPlacementOption(new("Adaptive (follow each agent)", TaskbarPlacementMode.Adaptive));
+                AddTaskbarPlacementOption(new("自動（跟隨各代理）", TaskbarPlacementMode.Adaptive));
 
                 for (int i = 0; i < TaskbarPlacementCombo.Items.Count; i++)
                 {
@@ -616,17 +616,17 @@ namespace TaskbarQuota.Views
         {
             _pinOptions.Clear();
             _pinDisplayIdentities = [];
-            _pinOptions.Add(new("Not pinned", false));
+            _pinOptions.Add(new("未固定", false));
 
             if (WidgetSettingsService.CurrentTaskbarPlacement != TaskbarPlacementMode.Adaptive)
             {
-                _pinOptions.Add(new("Pinned", true, MatchesAnyDestination: true));
+                _pinOptions.Add(new("已固定", true, MatchesAnyDestination: true));
                 return;
             }
 
             if (!TaskbarWindowTarget.TryFindAll(out var targets))
             {
-                _pinOptions.Add(new("Pinned", true, MatchesAnyDestination: true));
+                _pinOptions.Add(new("已固定", true, MatchesAnyDestination: true));
                 return;
             }
 
@@ -636,15 +636,15 @@ namespace TaskbarQuota.Views
                     .Select(group => group.First()));
             if (displays.Count < 2)
             {
-                _pinOptions.Add(new("Pinned", true, MatchesAnyDestination: true));
+                _pinOptions.Add(new("已固定", true, MatchesAnyDestination: true));
                 return;
             }
 
             var identities = displays.Select(target => target.ToIdentity()).ToList();
             _pinDisplayIdentities = identities;
-            _pinOptions.Add(new("Pinned — follow app", true));
+            _pinOptions.Add(new("固定於應用程式所在螢幕", true));
             _pinOptions.Add(new(
-                "Pinned — all screens",
+                "固定於所有螢幕",
                 true,
                 WidgetSettingsService.AllDisplaysPinDestination));
 
@@ -652,7 +652,7 @@ namespace TaskbarQuota.Views
             {
                 var target = displays[i];
                 string screenName = TaskbarWindowTarget.FormatScreenLabel(i + 1, target.IsPrimary);
-                _pinOptions.Add(new($"Pinned — {screenName}", true, target.DisplayKey));
+                _pinOptions.Add(new($"固定於{screenName}", true, target.DisplayKey));
             }
 
             var known = displays.Select(target => target.DisplayKey)
@@ -667,7 +667,7 @@ namespace TaskbarQuota.Views
                 if (!known.Add(resolved))
                     continue;
 
-                _pinOptions.Add(new("Pinned — previously chosen screen (unavailable)", true, saved));
+                _pinOptions.Add(new("固定於先前的螢幕（無法使用）", true, saved));
             }
         }
 
@@ -814,7 +814,7 @@ namespace TaskbarQuota.Views
             }
 
             StarButton.IsEnabled = false;
-            StarButtonText.Text = "Starring...";
+            StarButtonText.Text = "正在給星…";
             var result = await GitHubStarService.StarAsync();
             StarButton.IsEnabled = true;
 
@@ -825,16 +825,16 @@ namespace TaskbarQuota.Views
             }
 
             // No signed-in gh CLI: let the user star from the repo page instead.
-            StarButtonText.Text = "Star on GitHub";
+            StarButtonText.Text = "在 GitHub 給星";
             _ = Windows.System.Launcher.LaunchUriAsync(GitHubStarService.RepoUri);
         }
 
         private void ShowStarred()
         {
-            StarCard.Header = "Thanks for the star!";
-            StarCard.Description = "You starred TaskbarQuota on GitHub.";
+            StarCard.Header = "感謝支持！";
+            StarCard.Description = "已在 GitHub 給 TaskbarQuota 一顆星。";
             StarButtonIcon.Glyph = "";
-            StarButtonText.Text = "View on GitHub";
+            StarButtonText.Text = "在 GitHub 查看";
             StarButton.Style = (Style)Application.Current.Resources["DefaultButtonStyle"];
         }
 

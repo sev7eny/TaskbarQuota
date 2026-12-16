@@ -29,7 +29,7 @@ namespace TaskbarQuota.Usage
             }
             : Name!;
 
-        public string SourceText => IsKnown ? $"Detected via {DisplayName}" : string.Empty;
-        public string ShortViaText => IsKnown ? $"via {DisplayName}" : string.Empty;
+        public string SourceText => IsKnown ? $"由 {DisplayName} 偵測" : string.Empty;
+        public string ShortViaText => IsKnown ? $"來源 {DisplayName}" : string.Empty;
     }
 }

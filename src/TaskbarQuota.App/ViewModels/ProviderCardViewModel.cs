@@ -33,7 +33,7 @@ namespace TaskbarQuota.ViewModels
         public Brush PercentForeground { get; }
         public bool IsWidgetVisible { get; internal set; }
         public bool IsWidgetToggleEnabled { get; internal set; }
-        public string WidgetToggleName => $"Show {Label} in usage widget";
+        public string WidgetToggleName => $"在小工具顯示 {Label}";
 
         /// <summary>Even-pace tick position on the bar, in the same (used/remaining) terms as <see cref="Percent"/>.</summary>
         public GridLength TickBeforeWidth { get; }
@@ -53,9 +53,10 @@ namespace TaskbarQuota.ViewModels
             WidgetRowId = widgetRowId;
             Label = label;
             Percent = included ? displayPercent : 0;
-            PercentText = included ? WidgetSettingsService.FormatDisplayPercent(w.UsedPercent) : "Not included";
+            PercentText = included ? WidgetSettingsService.FormatDisplayPercent(w.UsedPercent) : providerId == ProviderId.Codex ? "—" : "未包含";
             BarVisibility = included ? Visibility.Visible : Visibility.Collapsed;
-            ResetText = included && w.ResetDescription is { } r ? $"resets in {r}" : string.Empty;
+            ResetText = included && w.ResetAt is { } reset ? $"{reset.ToLocalTime():MM/dd HH:mm} 重置"
+                : included && w.ResetDescription is { } r ? $"{r} 後重置" : string.Empty;
             ResetVisibility = included && w.ResetDescription is not null ? Visibility.Visible : Visibility.Collapsed;
             var now = DateTimeOffset.UtcNow;
             var pace = included
@@ -99,7 +100,7 @@ namespace TaskbarQuota.ViewModels
         public double MutedOpacity { get; }
         public bool IsWidgetVisible { get; internal set; }
         public bool IsWidgetToggleEnabled { get; internal set; }
-        public string WidgetToggleName => $"Show {Label} in usage widget";
+        public string WidgetToggleName => $"在小工具顯示 {Label}";
 
         public TextMetricViewModel(ProviderId providerId, string widgetRowId, string label, string value, bool muted = false)
         {
@@ -126,7 +127,7 @@ namespace TaskbarQuota.ViewModels
         public string Label { get; }
         public bool IsWidgetVisible { get; internal set; }
         public bool IsWidgetToggleEnabled { get; internal set; }
-        public string WidgetToggleName => $"Show {Label} in usage widget";
+        public string WidgetToggleName => $"在小工具顯示 {Label}";
 
         public WidgetRowToggleViewModel(ProviderId providerId, WidgetRowOption option)
         {
@@ -206,11 +207,11 @@ namespace TaskbarQuota.ViewModels
         public Visibility SourceVisibility { get; }
         public bool IsProviderWidgetVisible { get; internal set; }
         public string ProviderWidgetToggleName { get; }
-        public string ProviderWidgetToggleText => IsProviderWidgetVisible ? "Widget" : "Ignored";
+        public string ProviderWidgetToggleText => IsProviderWidgetVisible ? "顯示" : "隱藏";
         public Visibility ProviderWidgetToggleVisibility => IsSetupRequired ? Visibility.Collapsed : Visibility.Visible;
         public bool IsProviderPinned { get; internal set; }
         public string ProviderPinToggleName { get; }
-        public string ProviderPinToggleText => IsProviderPinned ? "Pinned" : "Pin";
+        public string ProviderPinToggleText => IsProviderPinned ? "已固定" : "固定";
         /// <summary>Pinning only makes sense for a provider the widget is allowed to draw at all.</summary>
         public bool IsProviderPinToggleEnabled => IsProviderWidgetVisible;
         public Visibility ProviderPinToggleVisibility => ProviderWidgetToggleVisibility;
@@ -270,9 +271,9 @@ namespace TaskbarQuota.ViewModels
             ActiveVisibility = isActive ? Visibility.Visible : Visibility.Collapsed;
             ProviderId = r.Id;
             IsProviderWidgetVisible = WidgetSettingsService.IsProviderVisible(r.Id);
-            ProviderWidgetToggleName = $"Show {DisplayName} in usage widget";
+            ProviderWidgetToggleName = $"在小工具顯示 {DisplayName}";
             IsProviderPinned = WidgetSettingsService.IsProviderPinned(r.Id);
-            ProviderPinToggleName = $"Pin {DisplayName} in the usage widget";
+            ProviderPinToggleName = $"在小工具固定 {DisplayName}";
 
             var bars = new List<BarViewModel>();
             var textMetrics = new List<TextMetricViewModel>();
@@ -404,7 +405,7 @@ namespace TaskbarQuota.ViewModels
 
                 Plan = PlanDisplayNames.ForTitle(r.Id, r.DisplayName, u.LoginMethod);
                 Email = u.Email ?? string.Empty;
-                SourceText = r.Source.IsKnown ? r.Source.SourceText : $"via {f.SourceLabel}";
+                SourceText = f.SourceLabel == "Magpie" ? "Magpie · 雙帳號" : r.Source.IsKnown ? r.Source.SourceText : $"來源 {f.SourceLabel}";
                 Error = string.Empty;
             }
             else
@@ -412,7 +413,7 @@ namespace TaskbarQuota.ViewModels
                 Plan = string.Empty; Email = string.Empty; CostText = string.Empty;
                 CreditLeftText = string.Empty; CreditLimitText = string.Empty;
                 SourceText = r.Source.IsKnown ? r.Source.SourceText : string.Empty;
-                Error = r.Error ?? "Unavailable";
+                Error = r.Error ?? "無法使用";
             }
             Bars = bars;
             BarsVisibility = bars.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -461,7 +462,7 @@ namespace TaskbarQuota.ViewModels
             IsOAuthLoginRequired = !ok && r.ErrorKind == ProviderErrorKind.AuthRequired
                 && r.Id is ProviderId.Claude;
             OAuthLoginVisibility = IsOAuthLoginRequired ? Visibility.Visible : Visibility.Collapsed;
-            OAuthLoginText = "Login with Claude";
+            OAuthLoginText = "登入 Claude";
             OAuthLoginDescription = r.Id switch
             {
                 ProviderId.Claude => "Connect Claude or sign in with Claude Code/Desktop. A browser window opens for you to approve access.",
@@ -477,7 +478,7 @@ namespace TaskbarQuota.ViewModels
 
             UsageDashboardUrl = ResolveLinkUrl(r, u => u.UsageDashboardUrl, DefaultUsageDashboardUrl);
             SetupHint = IsSetupRequired ? ProviderSetupInfo.Hint(r.Id) : string.Empty;
-            SetupTitle = "Not set up";
+            SetupTitle = "尚未設定";
             SetupUrl = IsSetupRequired ? ProviderSetupInfo.SetupUrl(r.Id) : null;
             SetupUrlVisibility = string.IsNullOrEmpty(SetupUrl) ? Visibility.Collapsed : Visibility.Visible;
             IsCompactSetupCard = IsSetupRequired;

@@ -50,7 +50,8 @@ namespace TaskbarQuota.Usage.Providers
         internal CodexProvider(HttpClient http) => _http = http;
 
         public Task<ProviderFetchResult> FetchUsageAsync(CancellationToken ct = default)
-            => FetchUsageAsync(LoadCredentials(), ResolveBaseUrl(), ct);
+            => MagpieCodex.Enabled ? Task.FromResult(MagpieCodex.Read())
+                : FetchUsageAsync(LoadCredentials(), ResolveBaseUrl(), ct);
 
         internal async Task<ProviderFetchResult> FetchUsageAsync(Credentials creds, string baseUrl, CancellationToken ct = default)
         {

@@ -522,6 +522,7 @@ namespace TaskbarQuota.Usage
                 ({ } l, { } r) =>
                     NearlyEqual(l.UsedPercent, r.UsedPercent)
                     && l.IsIncluded == r.IsIncluded
+                    && l.Label == r.Label
                     && l.WindowMinutes == r.WindowMinutes
                     && l.ResetAt == r.ResetAt
                     && l.ResetDescription == r.ResetDescription,

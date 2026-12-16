@@ -70,7 +70,7 @@
 
             <TextBlock x:Name="StatusText"
                        Grid.Column="0"
-                       Text="Enjoying TaskbarQuota?"
+                       Text="喜歡 TaskbarQuota 嗎？"
                        Style="{StaticResource BodyStrongTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        TextWrapping="Wrap"
@@ -101,7 +101,7 @@
                         </FontIcon>
                     </Grid>
                     <TextBlock x:Name="StarButtonText"
-                               Text="Star it"
+                               Text="給顆星"
                                VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
@@ -115,7 +115,7 @@
                     Click="DismissButton_Click"
                     AutomationProperties.AutomationId="FlyoutDismissStarPromptButton"
                     AutomationProperties.Name="Dismiss star prompt"
-                    ToolTipService.ToolTip="Don't ask again"
+                    ToolTipService.ToolTip="不再詢問"
                     Background="Transparent"
                     BorderThickness="0">
                 <FontIcon Glyph="&#xE711;" FontSize="12"/>

@@ -292,7 +292,7 @@ namespace TaskbarQuota.Views
         {
             button.IsEnabled = false;
             var original = button.Content;
-            button.Content = "Waiting for browser…";
+            button.Content = "等待瀏覽器…";
             try
             {
                 if (id == ProviderId.Claude)
@@ -316,12 +316,12 @@ namespace TaskbarQuota.Views
             var request = TaskbarQuota.Services.ClaudeOAuth.CreateLoginRequest();
             TaskbarQuota.Services.ClaudeOAuth.OpenLoginPage(request);
 
-            button.Content = "Paste code…";
+            button.Content = "貼上代碼…";
             var code = await PromptForClaudeCodeAsync(button);
             if (string.IsNullOrWhiteSpace(code))
                 throw new OperationCanceledException("Claude login cancelled.");
 
-            button.Content = "Connecting…";
+            button.Content = "正在連線…";
             await TaskbarQuota.Services.ClaudeOAuth.CompleteLoginAsync(request, code);
         }
 
@@ -526,7 +526,7 @@ namespace TaskbarQuota.Views
                 && _pinHereDisplayKey.Length > 0
                 && WidgetSettingsService.CurrentSurface == WidgetSurfaceMode.Taskbar
                 && WidgetSettingsService.CurrentTaskbarPlacement == TaskbarPlacementMode.Adaptive;
-            ProviderPinText.Text = canPinHere ? "Pin here" : card.ProviderPinToggleText;
+            ProviderPinText.Text = canPinHere ? "固定於此處" : card.ProviderPinToggleText;
 
             TaskbarWindowTarget.TryFindAll(out var pinDisplays);
             string? fixedDisplay = WidgetSettingsService.GetPinnedProviderDisplay(card.ProviderId);

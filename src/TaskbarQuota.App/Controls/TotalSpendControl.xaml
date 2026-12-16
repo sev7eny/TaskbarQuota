@@ -30,7 +30,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock
                         Grid.Column="0"
-                        Text="Cost"
+                        Text="費用"
                         Style="{StaticResource SubtitleTextBlockStyle}"
                         VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -42,14 +42,14 @@
                             VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                                <TextBlock Text="Refresh" />
+                                <TextBlock Text="重新整理" />
                             </StackPanel>
                         </Button>
                         <Button
                             x:Name="CostShareButton"
                             AutomationProperties.AutomationId="ShareCostButton"
                             AutomationProperties.Name="Share cost summary"
-                            ToolTipService.ToolTip="Share cost summary as an image"
+                            ToolTipService.ToolTip="將費用摘要分享為圖片"
                             Click="CostShareButton_Click"
                             VerticalAlignment="Center">
                             <FontIcon Glyph="&#xE72D;" FontSize="14" />
@@ -63,10 +63,10 @@
                     AutomationProperties.Name="Usage reporting period"
                     HorizontalAlignment="Left"
                     SelectionChanged="PeriodBar_SelectionChanged">
-                    <muxc:SelectorBarItem Tag="1" Text="1 day" />
-                    <muxc:SelectorBarItem Tag="7" Text="7 days" />
-                    <muxc:SelectorBarItem Tag="30" Text="30 days" />
-                    <muxc:SelectorBarItem Tag="90" Text="90 days" />
+                    <muxc:SelectorBarItem Tag="1" Text="1 天" />
+                    <muxc:SelectorBarItem Tag="7" Text="7 天" />
+                    <muxc:SelectorBarItem Tag="30" Text="30 天" />
+                    <muxc:SelectorBarItem Tag="90" Text="90 天" />
                 </muxc:SelectorBar>
 
                 <Grid x:Name="SummaryGrid" ColumnSpacing="32">
@@ -114,15 +114,15 @@
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="Provider summary" />
+                                Text="各服務摘要" />
                             <muxc:SelectorBar
                                 x:Name="MetricBar"
                                 Grid.Column="1"
                                 AutomationProperties.AutomationId="UsageMetricSelector"
                                 AutomationProperties.Name="Summary metric"
                                 SelectionChanged="MetricBar_SelectionChanged">
-                                <muxc:SelectorBarItem Tag="cost" Text="Cost" />
-                                <muxc:SelectorBarItem Tag="tokens" Text="Tokens" />
+                                <muxc:SelectorBarItem Tag="cost" Text="費用" />
+                                <muxc:SelectorBarItem Tag="tokens" Text="詞元" />
                             </muxc:SelectorBar>
                         </Grid>
                         <TextBlock
@@ -188,27 +188,27 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Padding="12,8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Spacing="2">
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Processed tokens" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="處理的詞元" />
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.TotalTokensText, Mode=OneWay}" TextWrapping="Wrap" />
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ViewModel.TotalTokensDetail, Mode=OneWay}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Padding="12,8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Spacing="2">
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Cached input" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="快取輸入" />
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.CachedInputText, Mode=OneWay}" TextWrapping="Wrap" />
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ViewModel.CachedInputDetail, Mode=OneWay}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Padding="12,8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Spacing="2">
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Uncached input" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="未快取輸入" />
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.UncachedInputText, Mode=OneWay}" TextWrapping="Wrap" />
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ViewModel.UncachedInputDetail, Mode=OneWay}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="3" Padding="12,8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Spacing="2">
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Output" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="輸出" />
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.OutputText, Mode=OneWay}" TextWrapping="Wrap" />
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ViewModel.OutputDetail, Mode=OneWay}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Grid.Column="4" Padding="12,8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Spacing="2">
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Cache savings" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="快取節省金額" />
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.CacheSavingsText, Mode=OneWay}" TextWrapping="Wrap" />
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ViewModel.CacheSavingsDetail, Mode=OneWay}" TextWrapping="Wrap" />
                     </StackPanel>
@@ -229,15 +229,15 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" Text="Breakdown" />
+                    <TextBlock VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" Text="明細" />
                     <muxc:SelectorBar
                         x:Name="BreakdownBar"
                         Grid.Column="1"
                         AutomationProperties.AutomationId="UsageBreakdownSelector"
                         AutomationProperties.Name="Usage breakdown"
                         SelectionChanged="BreakdownBar_SelectionChanged">
-                        <muxc:SelectorBarItem Tag="model" Text="Model" />
-                        <muxc:SelectorBarItem Tag="day" Text="Day" />
+                        <muxc:SelectorBarItem Tag="model" Text="模型" />
+                        <muxc:SelectorBarItem Tag="day" Text="日期" />
                     </muxc:SelectorBar>
                 </Grid>
 
@@ -249,10 +249,10 @@
                             <ColumnDefinition Width="72" />
                             <ColumnDefinition Width="120" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Model" />
-                        <TextBlock Grid.Column="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Cost" TextAlignment="Right" />
-                        <TextBlock Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Share" TextAlignment="Right" />
-                        <TextBlock Grid.Column="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Tokens" TextAlignment="Right" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="模型" />
+                        <TextBlock Grid.Column="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="費用" TextAlignment="Right" />
+                        <TextBlock Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="占比" TextAlignment="Right" />
+                        <TextBlock Grid.Column="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="詞元" TextAlignment="Right" />
                     </Grid>
                     <ItemsControl ItemsSource="{x:Bind ViewModel.ModelItems, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
@@ -284,9 +284,9 @@
                             <ColumnDefinition Width="120" />
                             <ColumnDefinition Width="120" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Day" />
-                        <TextBlock Grid.Column="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Cost" TextAlignment="Right" />
-                        <TextBlock Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Tokens" TextAlignment="Right" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="日期" />
+                        <TextBlock Grid.Column="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="費用" TextAlignment="Right" />
+                        <TextBlock Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="詞元" TextAlignment="Right" />
                     </Grid>
                     <ItemsControl ItemsSource="{x:Bind ViewModel.DayItems, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
@@ -326,7 +326,7 @@
                 HorizontalAlignment="Center"
                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
             <TextBlock
-                Text="Reading usage history…"
+                Text="正在讀取用量紀錄…"
                 HorizontalAlignment="Center"
                 Style="{StaticResource CaptionTextBlockStyle}"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -334,7 +334,7 @@
 
         <TextBlock
             Visibility="{x:Bind ViewModel.EmptyVisibility, Mode=OneWay}"
-            Text="No local usage history found"
+            Text="找不到本機用量紀錄"
             HorizontalAlignment="Center"
             VerticalAlignment="Top"
             Margin="0,48,0,0"

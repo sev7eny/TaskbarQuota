@@ -52,6 +52,8 @@ namespace TaskbarQuota.Usage
                 {
                     if (!Enum.TryParse<ProviderId>(entry.Provider, out var id))
                         continue;
+                    if (id == ProviderId.Codex && (Providers.MagpieCodex.Enabled || entry.SourceLabel == "Magpie"))
+                        continue;
                     if (providerLookup(id) is not { } provider)
                         continue;
                     // Age off what was last CONFIRMED long ago, not what last CHANGED long ago. A usage

@@ -28,7 +28,7 @@
 
                 <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
                     <TextBlock x:Name="StatusText"
-                               Text="New update available!"
+                               Text="有新版本，安裝官方版會取代雙帳號修改"
                                Style="{StaticResource BodyStrongTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                TextWrapping="Wrap"/>
@@ -53,7 +53,7 @@
                         VerticalAlignment="Center"
                         Click="ActionButton_Click"
                         AutomationProperties.AutomationId="UpdateActionButton"
-                        Content="Install update"
+                        Content="安裝更新"
                         Style="{StaticResource AccentButtonStyle}"/>
             </Grid>
 

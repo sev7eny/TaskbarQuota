@@ -890,6 +890,11 @@ public static class WidgetSettingsService
                 new(RowPrimary, "Total usage"),
                 new(RowCursorGrokBot, "Grok Bot"),
             ],
+            ProviderId.Codex when Usage.Providers.MagpieCodex.Enabled =>
+            [
+                new(RowPrimary, "① 週額度"),
+                new(RowSecondary, "② 週額度"),
+            ],
             ProviderId.Codex =>
             [
                 new(RowPrimary, "Session"),

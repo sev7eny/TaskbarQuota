@@ -18,76 +18,76 @@
                   HorizontalContentAlignment="Stretch">
         <StackPanel Spacing="6" HorizontalAlignment="Stretch">
 
-            <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,8"/>
+            <TextBlock Text="設定" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,8"/>
 
             <!-- Explains a refused pin, matching DashboardPage. A tooltip is no use here: the user has just
                  selected a destination and watched it revert, so the reason has to appear unprompted. -->
             <muxc:InfoBar x:Name="PinBlockedBar"
                           Severity="Warning"
-                          Title="Can't pin this provider"
+                          Title="無法固定此服務"
                           IsOpen="False"
                           IsClosable="True"
                           Margin="0,0,0,4"/>
 
-            <TextBlock Text="Appearance" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,2"/>
+            <TextBlock Text="外觀" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,2"/>
 
-            <tk:SettingsCard Header="Theme" Description="Choose how TaskbarQuota looks.">
+            <tk:SettingsCard Header="佈景主題" Description="選擇 TaskbarQuota 的外觀。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE771;"/>
                 </tk:SettingsCard.HeaderIcon>
                 <ComboBox x:Name="ThemeCombo" SelectionChanged="OnThemeChanged" MinWidth="160">
-                    <ComboBoxItem Content="Use system setting" Tag="Default"/>
-                    <ComboBoxItem Content="Light" Tag="Light"/>
-                    <ComboBoxItem Content="Dark" Tag="Dark"/>
+                    <ComboBoxItem Content="跟隨系統" Tag="Default"/>
+                    <ComboBoxItem Content="淺色" Tag="Light"/>
+                    <ComboBoxItem Content="深色" Tag="Dark"/>
                 </ComboBox>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Widget layout" Description="Choose the compact usage layout (bars, percentages, or both).">
+            <tk:SettingsCard Header="小工具版面" Description="選擇用量的顯示方式。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE71D;"/>
                 </tk:SettingsCard.HeaderIcon>
                 <ComboBox x:Name="WidgetModeCombo" SelectionChanged="OnWidgetModeChanged" MinWidth="180">
-                    <ComboBoxItem Content="Bars only" Tag="BarsOnly"/>
-                    <ComboBoxItem Content="Percentages only" Tag="PercentagesOnly"/>
-                    <ComboBoxItem Content="Bars and percentages" Tag="BarsAndPercentages"/>
+                    <ComboBoxItem Content="只顯示長條" Tag="BarsOnly"/>
+                    <ComboBoxItem Content="只顯示百分比" Tag="PercentagesOnly"/>
+                    <ComboBoxItem Content="長條與百分比" Tag="BarsAndPercentages"/>
                 </ComboBox>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Widget density" Description="Choose how compact each taskbar usage tile is (Normal, Compact, or Ultra compact).">
+            <tk:SettingsCard Header="小工具密度" Description="調整工作列小工具的間距。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE762;"/>
                 </tk:SettingsCard.HeaderIcon>
                 <ComboBox x:Name="WidgetDensityCombo" SelectionChanged="OnWidgetDensityChanged" MinWidth="180">
-                    <ComboBoxItem Content="Normal" Tag="Normal"/>
-                    <ComboBoxItem Content="Compact" Tag="Compact"/>
-                    <ComboBoxItem Content="Ultra compact" Tag="UltraCompact"/>
+                    <ComboBoxItem Content="一般" Tag="Normal"/>
+                    <ComboBoxItem Content="緊湊" Tag="Compact"/>
+                    <ComboBoxItem Content="極緊湊" Tag="UltraCompact"/>
                 </ComboBox>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Percentage display" Description="Choose whether usage percentages show consumed or remaining quota.">
+            <tk:SettingsCard Header="百分比顯示方式" Description="選擇顯示已用或剩餘額度。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE9D2;"/>
                 </tk:SettingsCard.HeaderIcon>
                 <ComboBox x:Name="PercentageModeCombo" SelectionChanged="OnPercentageModeChanged" MinWidth="160">
-                    <ComboBoxItem Content="Consumed" Tag="Consumed"/>
-                    <ComboBoxItem Content="Remaining" Tag="Remaining"/>
+                    <ComboBoxItem Content="已用" Tag="Consumed"/>
+                    <ComboBoxItem Content="剩餘" Tag="Remaining"/>
                 </ComboBox>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Usage bar colors" Description="Color bars by the current quota level or the projected usage at reset. Forecast details remain available in tooltips.">
+            <tk:SettingsCard Header="用量長條顏色" Description="依目前額度或重置前預估用量著色。將游標移至長條可查看預測。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE790;"/>
                 </tk:SettingsCard.HeaderIcon>
                 <ComboBox x:Name="UsageBarColorModeCombo" SelectionChanged="OnUsageBarColorModeChanged" MinWidth="180"
                           AutomationProperties.Name="Usage bar colors"
                           AutomationProperties.AutomationId="UsageBarColorModeCombo">
-                    <ComboBoxItem Content="Quota level" Tag="QuotaLevel"/>
-                    <ComboBoxItem Content="Usage forecast" Tag="UsageForecast"/>
+                    <ComboBoxItem Content="目前額度" Tag="QuotaLevel"/>
+                    <ComboBoxItem Content="用量預測" Tag="UsageForecast"/>
                 </ComboBox>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Hide widget when no AI app is focused"
-                             Description="Fade the active provider's tile out when you switch to a browser or any other app, and bring it back when you return. Pinned providers always stay visible.">
+            <tk:SettingsCard Header="未使用 AI 應用程式時隱藏小工具"
+                             Description="切換至其他應用程式時淡出目前服務，切回時重新顯示。已固定的服務會持續顯示。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE890;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -96,8 +96,8 @@
                               Toggled="OnHideWhenUnfocusedToggled"/>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Colored provider icons"
-                             Description="Tint each provider's icon in the usage widget so similar logos are easy to tell apart. Agent activity shows as a status dot on the icon. Turn off to use the plain theme color for every icon.">
+            <tk:SettingsCard Header="彩色服務圖示"
+                             Description="用顏色區分各服務，圖示上的圓點代表代理活動。關閉後會使用佈景主題顏色。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE790;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -108,15 +108,15 @@
             </tk:SettingsCard>
 
             <tk:SettingsExpander x:Name="IconColorsExpander"
-                                 Header="Provider icon colors"
-                                 Description="Choose the widget icon color for each provider.">
+                                 Header="服務圖示顏色"
+                                 Description="設定各服務的小工具圖示顏色。">
                 <tk:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE771;"/>
                 </tk:SettingsExpander.HeaderIcon>
             </tk:SettingsExpander>
 
-            <tk:SettingsCard Header="Where to show usage"
-                             Description="Taskbar places the compact widget next to the tray. Floating uses a native Acrylic always-on-top window with the same layout. Scroll wheel adjusts its strength; right-click returns to the taskbar.">
+            <tk:SettingsCard Header="用量顯示位置"
+                             Description="可顯示在系統匣旁或置頂浮動視窗。捲動滑鼠滾輪可調整霧面效果，按右鍵可回到工作列。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8A7;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -125,14 +125,14 @@
                           MinWidth="200"
                           AutomationProperties.Name="Where to show usage"
                           AutomationProperties.AutomationId="WidgetSurfaceCombo">
-                    <ComboBoxItem Content="In the taskbar" Tag="Taskbar"/>
-                    <ComboBoxItem Content="Floating always-on-top window" Tag="Floating"/>
+                    <ComboBoxItem Content="工作列" Tag="Taskbar"/>
+                    <ComboBoxItem Content="置頂浮動視窗" Tag="Floating"/>
                 </ComboBox>
             </tk:SettingsCard>
 
             <tk:SettingsCard x:Name="TaskbarPlacementCard"
-                             Header="Taskbar screens"
-                             Description="Show the same usage on every taskbar, choose one screen, or keep one active provider per screen. Screens are numbered from the current layout, primary first. With two or more screens, Adaptive mode also lets each pinned provider target a fixed screen.">
+                             Header="工作列螢幕"
+                             Description="可選擇所有螢幕、單一螢幕或依各螢幕的作用中服務自動切換。螢幕從主螢幕開始編號，多螢幕自動模式可指定各服務的固定螢幕。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7F4;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -144,8 +144,8 @@
             </tk:SettingsCard>
 
             <tk:SettingsCard x:Name="FloatingOpacityCard"
-                             Header="Floating acrylic strength"
-                             Description="How opaque the native Acrylic tint is (lower values reveal more of the blurred desktop behind it).">
+                             Header="浮動視窗霧面強度"
+                             Description="數值越低，越能看見後方的模糊桌面。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE790;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -163,8 +163,8 @@
             </tk:SettingsCard>
 
             <tk:SettingsCard x:Name="FloatingWindowOpacityCard"
-                             Header="Floating window opacity"
-                             Description="Fade the whole floating window, including text, icons and bars, so the app underneath stays visible. Ctrl + scroll over the window also adjusts it.">
+                             Header="浮動視窗不透明度"
+                             Description="調整整個視窗、文字、圖示和長條的透明度，也可按住 Ctrl 並捲動滾輪。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7B3;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -181,8 +181,8 @@
             </tk:SettingsCard>
 
             <tk:SettingsCard x:Name="FloatingClickThroughCard"
-                             Header="Floating window click-through"
-                             Description="Let clicks pass through the floating window to the app underneath. Hold Ctrl over the window to click, drag or scroll it. Also available from the tray icon menu.">
+                             Header="浮動視窗滑鼠穿透"
+                             Description="讓點擊直接傳給下方的應用程式。按住 Ctrl 可操作浮動視窗。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8B0;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -192,8 +192,8 @@
                               Toggled="OnFloatingClickThroughToggled"/>
             </tk:SettingsCard>
 
-            <TextBlock Text="Taskbar display order" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
-            <TextBlock Text="Drag providers to set their left-to-right order. Only providers enabled for the widget appear here. Changes apply immediately and stay in place when you switch apps."
+            <TextBlock Text="工作列顯示順序" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
+            <TextBlock Text="拖曳服務可調整從左到右的排列順序，也可使用下方按鈕。"
                        Style="{StaticResource CaptionTextBlockStyle}"
                        Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,4"/>
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -220,22 +220,22 @@
                         </ListView.ItemTemplate>
                     </ListView>
                     <TextBlock x:Name="ProviderOrderEmptyText"
-                               Text="Enable a provider's Widget toggle below to add it here."
+                               Text="在下方開啟服務的小工具開關後，即可加入排序。"
                                TextWrapping="Wrap" Margin="8"/>
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Name="ProviderOrderUpButton" Content="Move up"
+                        <Button x:Name="ProviderOrderUpButton" Content="上移"
                                 AutomationProperties.Name="Move selected provider earlier"
                                 Click="OnProviderOrderMoveUp" IsEnabled="False"/>
-                        <Button x:Name="ProviderOrderDownButton" Content="Move down"
+                        <Button x:Name="ProviderOrderDownButton" Content="下移"
                                 AutomationProperties.Name="Move selected provider later"
                                 Click="OnProviderOrderMoveDown" IsEnabled="False"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Providers" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
-            <tk:SettingsCard Header="Hide unavailable providers"
-                             Description="Automatically hide providers that are not installed or signed in. You can still add them from the dashboard or below.">
+            <TextBlock Text="服務" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
+            <tk:SettingsCard Header="隱藏無法使用的服務"
+                             Description="自動隱藏尚未安裝或登入的服務，仍可從總覽或下方清單加入。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7B8;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -244,7 +244,7 @@
                               Toggled="OnAutoHideUnavailableToggled"/>
             </tk:SettingsCard>
 
-            <TextBlock Text="Choose which providers appear in the dashboard and usage widget."
+            <TextBlock Text="選擇要在總覽和用量小工具顯示的服務。"
                        Opacity="0.7"
                        Style="{StaticResource CaptionTextBlockStyle}"
                        TextWrapping="Wrap"
@@ -252,8 +252,8 @@
 
             <StackPanel x:Name="ProviderSettingsPanel" Spacing="4"/>
 
-            <TextBlock Text="Behavior" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
-            <tk:SettingsCard Header="Open at startup" Description="Start TaskbarQuota with Windows and show only the usage widget.">
+            <TextBlock Text="行為" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
+            <tk:SettingsCard Header="開機自動啟動" Description="登入 Windows 時啟動 TaskbarQuota，只顯示用量小工具。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7F4;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -267,8 +267,8 @@
                 </StackPanel>
             </tk:SettingsCard>
 
-            <TextBlock Text="Notifications" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
-            <tk:SettingsCard Header="Quota alerts" Description="Show Windows notifications when usage crosses your configured thresholds.">
+            <TextBlock Text="通知" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
+            <tk:SettingsCard Header="額度警示" Description="用量超過設定的門檻時顯示 Windows 通知。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xEA8F;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -277,8 +277,8 @@
                               Toggled="OnQuotaAlertsToggled"/>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Quota replenishment"
-                             Description="Notify when available quota increases significantly or a usage window renews.">
+            <tk:SettingsCard Header="額度恢復"
+                             Description="可用額度明顯增加或週期重置時通知。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7E7;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -287,8 +287,8 @@
                               Toggled="OnQuotaReplenishmentToggled"/>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Changes since last session"
-                             Description="Notify after startup when quota increased since TaskbarQuota's last live reading. Requires quota replenishment notifications.">
+            <tk:SettingsCard Header="上次關閉後的變化"
+                             Description="啟動時若額度比上次增加就通知。需先開啟額度恢復通知。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE823;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -297,15 +297,15 @@
                               Toggled="OnCrossSessionReplenishmentToggled"/>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Muted providers"
-                             Description="Do not show threshold or replenishment notifications for selected providers.">
+            <tk:SettingsCard Header="靜音服務"
+                             Description="以下服務不顯示用量警示或額度恢復通知。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8D4;"/>
                 </tk:SettingsCard.HeaderIcon>
                 <StackPanel x:Name="MutedProvidersPanel" Spacing="4"/>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Warning threshold" Description="Notify when a usage window reaches this consumed percentage.">
+            <tk:SettingsCard Header="提醒門檻" Description="已用百分比達到此值時通知。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7BA;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -320,7 +320,7 @@
                            Width="120"/>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Critical threshold" Description="Notify again when a usage window reaches this higher consumed percentage.">
+            <tk:SettingsCard Header="緊急提醒門檻" Description="已用百分比達到此較高數值時再次通知。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE814;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -335,7 +335,7 @@
                            Width="120"/>
             </tk:SettingsCard>
 
-            <tk:SettingsCard Header="Notification cooldown" Description="Minimum minutes before TaskbarQuota repeats the same alert.">
+            <tk:SettingsCard Header="通知間隔" Description="再次顯示同一警示前至少等待的分鐘數。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE823;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -350,12 +350,12 @@
                            Width="120"/>
             </tk:SettingsCard>
 
-            <TextBlock Text="Credentials" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
-            <TextBlock Text="All providers detect credentials automatically. If auto-detection fails for a provider, use the &quot;Fix&quot; button on its dashboard card."
+            <TextBlock Text="登入資訊" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
+            <TextBlock Text="Codex 雙帳號額度來自 Magpie。其他服務會自動偵測登入資訊，若偵測失敗，可按總覽卡片上的「修復」。"
                        Opacity="0.7" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,4"/>
 
-            <TextBlock Text="About" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
-            <tk:SettingsCard Description="Native WinUI widget for AI coding-tool usage.">
+            <TextBlock Text="關於" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2"/>
+            <tk:SettingsCard Description="顯示 AI 開發工具用量的 WinUI 小工具。">
                 <tk:SettingsCard.Header>
                     <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                         <Border Width="40" Height="40"
@@ -373,8 +373,8 @@
             </tk:SettingsCard>
 
             <tk:SettingsCard x:Name="StarCard"
-                             Header="Enjoying TaskbarQuota?"
-                             Description="A GitHub star helps other people find it.">
+                             Header="喜歡 TaskbarQuota 嗎？"
+                             Description="在 GitHub 給顆星，讓更多人找到這個工具。">
                 <tk:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE734;"/>
                 </tk:SettingsCard.HeaderIcon>
@@ -384,7 +384,7 @@
                         AutomationProperties.AutomationId="StarOnGitHubButton">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon x:Name="StarButtonIcon" Glyph="&#xE734;" FontSize="14"/>
-                        <TextBlock x:Name="StarButtonText" Text="Star on GitHub"/>
+                        <TextBlock x:Name="StarButtonText" Text="在 GitHub 給星"/>
                     </StackPanel>
                 </Button>
             </tk:SettingsCard>

@@ -325,9 +325,9 @@ namespace TaskbarQuota
             ActivityWidgetButton.IsEnabled = monitoringEnabled;
             ActivityMonitoringButton.IsChecked = monitoringEnabled;
             ToolTipService.SetToolTip(ActivityWidgetButton,
-                widgetEnabled ? "Hide agent activity from usage widget" : "Show agent activity in usage widget");
+                widgetEnabled ? "隱藏小工具中的代理活動" : "在小工具顯示代理活動");
             AutomationProperties.SetName(ActivityWidgetButton,
-                widgetEnabled ? "Hide agent activity from usage widget" : "Show agent activity in usage widget");
+                widgetEnabled ? "隱藏小工具中的代理活動" : "在小工具顯示代理活動");
             ToolTipService.SetToolTip(ActivityMonitoringButton,
                 monitoringEnabled ? "Stop monitoring local agent activity" : "Start monitoring local agent activity");
             AutomationProperties.SetName(ActivityMonitoringButton,
@@ -373,15 +373,15 @@ namespace TaskbarQuota
             {
                 bool floating = WidgetSettingsService.CurrentSurface == WidgetSurfaceMode.Floating;
                 FloatingSurfaceButton.IsChecked = floating;
-                FloatingSurfaceButtonLabel.Text = floating ? "Floating" : "Taskbar";
+                FloatingSurfaceButtonLabel.Text = floating ? "浮動視窗" : "工作列";
                 ToolTipService.SetToolTip(FloatingSurfaceButton,
                     floating
                         ? "Switch back to the taskbar widget"
-                        : "Show usage as a floating always-on-top window");
+                        : "在置頂浮動視窗中顯示用量");
                 AutomationProperties.SetName(FloatingSurfaceButton,
                     floating
-                        ? "Show usage in the taskbar"
-                        : "Show usage as floating window");
+                        ? "在工作列顯示用量"
+                        : "在浮動視窗中顯示用量");
 
                 int percent = (int)Math.Round(WidgetSettingsService.FloatingOpacity * 100);
                 if (_floatingOpacitySlider is { } slider)
@@ -433,7 +433,7 @@ namespace TaskbarQuota
             var now = DateTimeOffset.Now;
             var items = snapshot.ItemsForDisplay(_selectedActivityId);
             bool monitoringEnabled = WidgetSettingsService.EnableAgentActivityMonitoring;
-            ActivityEmptyState.Text = monitoringEnabled ? "No recent agent activity" : "Agent activity monitoring is off";
+            ActivityEmptyState.Text = monitoringEnabled ? "最近沒有代理活動" : "已停用代理活動監控";
             ActivityEmptyState.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             ActivityScrollViewer.Visibility = items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             FrameworkElement? selectedCard = null;

@@ -14,7 +14,7 @@
         Visibility="{x:Bind BoolToVisibility(ViewModel.HasData), Mode=OneWay}">
         <StackPanel Spacing="12">
             <StackPanel Spacing="2">
-                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Usage history" />
+                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="用量紀錄" />
                 <TextBlock
                     Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                     Style="{StaticResource CaptionTextBlockStyle}"
@@ -30,7 +30,7 @@
                 <TextBlock
                     VerticalAlignment="Center"
                     Style="{StaticResource BodyStrongTextBlockStyle}"
-                    Text="Usage trend" />
+                    Text="用量趨勢" />
                 <Grid Grid.Column="1">
                     <Canvas
                         x:Name="TrendCanvas"
@@ -43,7 +43,7 @@
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="No daily data"
+                        Text="沒有每日資料"
                         Visibility="{x:Bind InvertBoolToVisibility(ViewModel.HasTrend), Mode=OneWay}" />
                 </Grid>
             </Grid>

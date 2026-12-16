@@ -33,7 +33,19 @@ namespace TaskbarQuota
             _navigationBinder = new DashboardNavigationBinder(Nav, ProvidersNavigationItem, _dashboardViewModel);
             Root.SizeChanged += (_, _) => UpdateResponsiveNavigation();
             Root.Loaded += OnRootLoaded;
-            Nav.Loaded += (_, _) => _navigationBinder?.ReapplySelection();
+            Nav.Loaded += (_, _) =>
+            {
+                // NavigationView assigns its default label as its template finishes loading.
+                Nav.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    if (Nav.SettingsItem is NavigationViewItem settings)
+                    {
+                        settings.Content = "設定";
+                        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(settings, "設定");
+                    }
+                });
+                _navigationBinder?.ReapplySelection();
+            };
             // The window is discarded on close and rebuilt on the next tray open, so the binder has to let
             // go of the static settings event or every reopen leaks one.
             Closed += (_, _) =>

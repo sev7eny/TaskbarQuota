@@ -143,9 +143,9 @@ namespace TaskbarQuota.Controls
                 return;
 
             var flyout = new MenuFlyout();
-            flyout.Items.Add(CreateShareItem("Summary", 1));
-            flyout.Items.Add(CreateShareItem("Summary and daily cost", 2));
-            flyout.Items.Add(CreateShareItem("Everything", 3));
+            flyout.Items.Add(CreateShareItem("摘要", 1));
+            flyout.Items.Add(CreateShareItem("摘要與每日費用", 2));
+            flyout.Items.Add(CreateShareItem("全部", 3));
             flyout.ShowAt(button);
         }
 
@@ -199,7 +199,7 @@ namespace TaskbarQuota.Controls
 
             ShareCardHelper.ShowTransientTip(
                 ShareTip,
-                copied ? "Image copied to clipboard" : "Couldn't copy the image",
+                copied ? "圖片已複製到剪貼簿" : "無法複製圖片",
                 CostShareButton);
         }
 
@@ -385,7 +385,7 @@ namespace TaskbarQuota.Controls
             {
                 var empty = new TextBlock
                 {
-                    Text = "No transcript activity in this window.",
+                    Text = "這段期間沒有活動紀錄。",
                     Foreground = ResolveBrush("TextFillColorSecondaryBrush", Colors.Gray),
                     Style = Application.Current.Resources["BodyTextBlockStyle"] as Style,
                 };

@@ -1285,7 +1285,7 @@ namespace TaskbarQuota.Usage
             ProviderId.Zai => "From your Z.ai model usage database (estimated cost)",
             ProviderId.Cursor => "Cursor dashboard reported tokens and API-rate costs",
             ProviderId.Antigravity => "Antigravity locally recorded token counters (API-rate cost estimate)",
-            _ => $"From your {DisplayName(providerId)} logs (estimated)",
+            _ => $"根據本機 {DisplayName(providerId)} 紀錄估算",
         };
 
         private static string DisplayName(ProviderId id) => id switch
